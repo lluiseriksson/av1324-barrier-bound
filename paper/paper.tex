@@ -1,0 +1,732 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=2.3cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Av}{\mathrm{Av}}
+\newcommand{\gr}{\mathrm{gr}}
+\newcommand{\bo}{\bar{b}}
+\newcommand{\ro}{\bar{r}}
+\newcommand{\QQ}{\mathbb{Q}}
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\CC}{\mathbb{C}}
+\newcommand{\NN}{\mathbb{N}}
+\newcommand{\calD}{\mathcal{D}}
+
+\title{\textbf{An Improved Upper Bound of $13.0617$ on the Stanley--Wilf Limit of $1324$-Avoiding Permutations via Depth-Monotone External Barriers and Exact Rational Continuation}}
+
+\author{Llu\'is Eriksson\\[4pt]
+\small Independent Researcher, \"Ostersund, Sweden\\
+\small \texttt{editor@airr.science}}
+
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We establish the new unconditional upper bound
+\[
+  \gr(\Av(1324)) \;\le\; \frac{13{,}960{,}000}{1{,}068{,}777} \;<\; 13.061659
+\]
+on the Stanley--Wilf growth rate of $1324$-avoiding permutations, improving upon Brignall's October 2026 record of $13.167248$ (\texttt{arXiv:2610.02535}) by more than $0.1055$, together with a companion bound $\gr(\Av(1324)) \le 700{,}000/53{,}577 < 13.065308$ whose combinatorial barrier theorems, transfer theorem, and full $7{,}106$-state automaton Bellman certificate are kernel-verified in standalone \texttt{Init}-only Lean~4.36.0 (\texttt{0 Mathlib}, \texttt{0 sorryAx}, \texttt{0 native\_decide}). Our improvement rests on four interlocking results:
+(1)~the \emph{General $(p,q)$-External Barrier Theorem} for all depths $p,q\ge 1$ together with \emph{Internal-Run Depth Monotonicity} in $\Av(213)$ and $\Av(132)$, refining the value-interleaving alphabet to six letters governed by a $9$-state deficit automaton (with $6$-state Myhill--Nerode minimal quotient);
+(2)~a two-parameter domino weighting $(x, s_1)$ distinguishing singleton depth-$1$ internal runs at zero additional automaton states, whose arch-system decomposition undergoes an exact noncommutative concatenation collapse $(S_{L0}-1)+M_2 = S_{F0}-1$ into an explicit closed-form one-catalytic-variable polynomial equation $P(z,v,T,D,U)=0$ of degree $(3,1,4,8,2)$ (linear in $D$);
+(3)~a universal non-degenerate $z=0$ blow-up of the Bousquet-M\'elou--Jehanne system with exact Jacobian determinant $\det D\tilde{\mathcal{G}}(0; \tilde{\mathbf{w}}_0) = -x^8 \neq 0$ for all $x,s_1>0$, paired with exact rational linear-predictor Krawczyk interval continuation, the Identity Theorem, and Pringsheim's theorem to certify $\mu(3/4, 21/25) < 100{,}000/17{,}859$ ($66$ boxes) and $\mu(149/200, 837/1000) < 40{,}000/7{,}173$ ($64$ boxes) in pure rational arithmetic alongside zero-slack positive integer Bellman certificates for minimized $k=3$ ($7{,}106$ states, $\lambda=7/3$) and $k=4$ ($48{,}683$ states, $\lambda=349/149$) lookahead shuffle automata; and
+(4)~an exact closed-form infinite-lookahead barrier theorem proving that the periodic domino pair $((b_1\bo)^\infty, (\ro r_1)^\infty)$ (every barrier-valid shuffle of which reconstructs an explicit permutation in $\Av(1324)$ with a valid staircase-separated partition) has characteristic polynomial $\lambda^4(\lambda^4 - 4W\lambda^2 + 2W^2)$ ($W = 1/(x s_1)$), universally enforcing $s_1 \ge (2+\sqrt{2})x/(1+x)^2$ for every shuffle-automaton bound enforcing depth-external barriers over valid domino partitions (with numerical $N=50$ series floor $\approx 13.0532$).
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+
+Among the seven symmetry classes of principal permutation classes $\Av(\beta)$ with $|\beta|=4$, six were enumerated exactly in the late 1990s, leaving $\Av(1324)$ as the sole class whose exact enumeration and asymptotic growth rate
+\[
+  C_{30} := \gr(\Av(1324)) = \lim_{n\to\infty} |\Av_n(1324)|^{1/n}
+\]
+remain open~\cite{arratia1999,marcustardos2004,teorth_opt}. Extensive series analysis by Conway, Guttmann, and Zinn-Justin~\cite{cgj2018} estimates $\gr(\Av(1324)) = 11.600 \pm 0.003$ with a conjectured stretched-exponential subleading factor, while rigorous lower bounds have progressed to $10.271$ via Bevan, Brignall, Elvey Price, and Pantone~\cite{bbepp2020} and $10.412263$ via Norton~\cite{norton2026}.
+
+On the upper-bound frontier, Claesson, Jel\'inek, and Steingr\'imsson~\cite{cjs2012} established $\gr(\Av(1324)) \le 16$ via red--blue merge colouring and conjectured an inversion-refinement inequality that would conditionally imply $\gr(\Av(1324)) \le e^{\pi\sqrt{2/3}} \approx 13.0020$ (with partial progress in~\cite{linusson2025,cluv2026}). Unconditional upper bounds were successively sharpened by B\'ona to $13.93$~\cite{bona2014} and $13.73718$~\cite{bona2015}, by Bevan, Brignall, Elvey Price, and Pantone~\cite{bbepp2020} to $13.5$ using the exact domino enumeration ($\gr(\calD)=27/4$) paired with unconstrained binary value interleavings, and most recently in October 2026 by Brignall~\cite{brignall2026} to
+\[
+  \gr(\Av(1324)) \;\le\; 13.167248
+\]
+by replacing arbitrary binary interleavings with a $4$-letter weighted lookahead shuffle automaton ($k=3$, $2{,}244$ states) coupled to a two-statistic domino generating function tracking internal points and runs of internal points.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig1_progression.pdf}
+  \caption{(a)~Historical progression of unconditional upper bounds on $\gr(\Av(1324))$ from 2012 to December 2026, compared against the conditional CJS threshold $e^{\pi\sqrt{2/3}}\approx 13.0020$ and our $(x,s_1)$ infinite-lookahead numerical floor $\approx 13.0532$. (b)~Zoomed 2026 lookahead frontier showing Brignall's $4$-letter automaton ($k=1,2,3$) versus our $6$-letter $(p,q)$-barrier framework without and with the singleton depth-$1$ run weight $s_1$.}
+  \label{fig:progression}
+\end{figure}
+
+In his concluding remarks, Brignall~\cite[Section~6]{brignall2026} observed that increasing the lookahead depth on the $4$-letter alphabet exhibits rapidly diminishing returns (dropping only $0.008$ from $k=2$ to $k=3$), and asked whether refining internal points by the number of witness external points could yield stronger bounds, noting the local forbidden $3$-letter factor $b_2 x r_2$.
+
+In this paper we show that depth refinement unlocks a global, arbitrary-depth combinatorial obstruction, and that pairing it with a targeted singleton depth-$1$ run weighting achieves a step-change reduction of more than $0.1055$ below Brignall's $2026$ record—over ten times the $k=2\to 3$ gain in the $4$-letter framework—bringing the unconditional upper bound within $0.060$ of the CJS conjecture benchmark and within $0.0085$ of the numerical infinite-lookahead floor of our $(x, s_1)$ weighting family (Figure~\ref{fig:progression}).
+
+\begin{theorem}[Main Certified Upper Bounds]\label{thm:main}
+The Stanley--Wilf growth rate of $\Av(1324)$ satisfies:
+\begin{enumerate}[label=(\alph*),leftmargin=2.2em]
+  \item \textbf{Record $k=4$ bound (zero-float $\ZZ/\QQ$ certified):}
+  \[
+    \gr(\Av(1324)) \;\le\; \frac{349}{149} \cdot \frac{40{,}000}{7{,}173} \;=\; \frac{13{,}960{,}000}{1{,}068{,}777} \;<\; 13.061659
+  \]
+  (exact Bousquet-M\'elou--Jehanne algebraic limit $13.06129003\ldots$ at $(x, s_1) = (\tfrac{149}{200},\, \tfrac{837}{1000})$), certified via a $48{,}683$-state positive integer Bellman certificate ($\lambda = 349/149$) and a $64$-step exact rational Krawczyk continuation covering $[0, 7173/40000]$.
+  \item \textbf{Companion $k=3$ bound (with Lean~4.36.0 kernel-verified combinatorial and automaton chain):}
+  \[
+    \gr(\Av(1324)) \;\le\; \frac{7}{3} \cdot \frac{100{,}000}{17{,}859} \;=\; \frac{700{,}000}{53{,}577} \;<\; 13.065308
+  \]
+  (exact algebraic limit $13.06508357\ldots$ at $(x, s_1) = (3/4, 21/25)$), where Theorems~\ref{thm:barrier}, \ref{thm:monotonicity}, and~\ref{thm:transfer}, the complete $7{,}106$-state automaton transition and Bellman verification ($\lambda = 7/3$), and the rational product inequalities are kernel-verified in standalone \texttt{Init}-only Lean~4.36.0 (\texttt{0 Mathlib}, \texttt{0 sorryAx}, \texttt{0 native\_decide}), while the domino polynomial identities and $66$-step Krawczyk continuation on $[0, 17859/100000]$ are certified in pure-stdlib zero-float rational arithmetic (Table~\ref{tab:scope}).
+\end{enumerate}
+\end{theorem}
+
+\paragraph{Overview.}
+Section~\ref{sec:barriers} proves injectivity and depth preservation of the domino--word encoding, establishes the General $(p,q)$-External Barrier Theorem and Internal-Run Depth Monotonicity, and proves $6$-state Myhill--Nerode minimality for the $K=2$ barrier automaton. Section~\ref{sec:domino} gives a complete, self-contained arch-system derivation of the two-parameter domino functional equations for $D(z; x, s_1)$, proves the noncommutative concatenation collapse $(S_{L0}-1)+M_2 = S_{F0}-1$, and establishes the exact rational Krawczyk continuation certificate for $\mu(x, s_1)$ via the Analytic Implicit Function Theorem, Identity Theorem, and Pringsheim's theorem. Section~\ref{sec:automaton} constructs the minimized $(x,s_1)$ lookahead shuffle automaton, proves the scaled integer transfer theorem, and reports the $k=3$ and $k=4$ certificates. Section~\ref{sec:tightness} proves the closed-form infinite-lookahead barrier $\rho_{01}(x,s_1) = \sqrt{(2+\sqrt{2})/(xs_1)}$ via an explicit $1324$-avoiding permutation realization. Section~\ref{sec:verification} details the exact verification boundary across our zero-float suite (\texttt{C00}--\texttt{C09}), adversarial tests, and standalone Lean~4.36.0 formalization.
+
+% ============================================================================
+\section{General \texorpdfstring{$(p,q)$}{(p,q)}-External Barriers and Depth Monotonicity}\label{sec:barriers}
+
+Let $\pi \in \Av_n(1324)$ be identified with its plot $\{(i, \pi(i)) : 1 \le i \le n\}$, equipped with the greedy descending $(\Av(213), \Av(132))$ staircase decomposition of~\cite{bbepp2020,brignall2026}. Colour all points in $\Av(213)$ cells \emph{blue} (forming the set $U$) and all points in $\Av(132)$ cells \emph{red} (forming the set $L$). Two standard properties follow immediately from the descending staircase geometry~\cite[Section~2.1]{brignall2026}:
+\begin{enumerate}[label=(S\arabic*),leftmargin=2.5em]
+  \item $U$ avoids $213$ and $L$ avoids $132$;
+  \item \emph{Staircase separation:} no red point lies both above and to the right of a blue point; equivalently, for all $b \in U$ and $r \in L$, $y(b) < y(r) \implies x(r) < x(b)$.
+\end{enumerate}
+A point $e \in U$ is a \emph{blue external} ($\bo$) if it is a right-to-left maximum of $U$ (no point of $U$ lies strictly NE of $e$); let $E_B \subseteq U$ denote the set of blue externals. Symmetrically, $f \in L$ is a \emph{red external} ($\ro$) if it is a left-to-right minimum of $L$ (no point of $L$ lies strictly SW of $f$); let $E_R \subseteq L$ denote the set of red externals.
+
+\begin{definition}[External Witness Depth and Depth-$K$ Value Word]
+For every $b \in U$ and $r \in L$, define their \emph{external witness depths}
+\begin{align*}
+  m_B(b) &:= \bigl|\{e \in E_B : x(b) < x(e) \text{ and } y(b) < y(e)\}\bigr|, \\
+  m_R(r) &:= \bigl|\{f \in E_R : x(f) < x(r) \text{ and } y(f) < y(r)\}\bigr|.
+\end{align*}
+Thus $m_B(b) = 0 \iff b \in E_B$ and $m_R(r) = 0 \iff r \in E_R$. For a cutoff $K \ge 1$, the \emph{depth-$K$ value word} $w_v^{(K)}(\pi)$ reads the points of $\pi$ from bottom to top ($y = 1, \dots, n$), outputting $\bo$ if $b\in E_B$, $b_{\min(m_B(b), K)}$ if $b\in U\setminus E_B$, $\ro$ if $r\in E_R$, and $r_{\min(m_R(r), K)}$ if $r\in L\setminus E_R$.
+\end{definition}
+
+Flattening the greedy staircase of $\pi$ by shifting all blue cells above a single horizontal line and all red cells below it—preserving the global $x$-order of all $n$ points, the relative $y$-order within $U$, and the relative $y$-order within $L$—produces a \emph{domino} $\delta(\pi) \in \calD_n$~\cite{bbepp2020,brignall2026} (a $1\times 2$ gridded $1324$-avoiding permutation whose upper cell $u(\delta)$ avoids $213$ and whose lower cell $\ell(\delta)$ avoids $132$).
+
+\begin{proposition}[Injectivity and Depth Preservation]\label{prop:encoding}
+For every $K \ge 1$ and every $n \ge 1$:
+\begin{enumerate}[label=(\alph*),leftmargin=2.2em]
+  \item The map $\pi \mapsto \bigl(\delta(\pi), w_v^{(K)}(\pi)\bigr)$ from $\Av_n(1324)$ is injective.
+  \item For every $b \in U$ and $r \in L$, the depths $m_B(b)$ and $m_R(r)$ computed in the full greedy staircase of $\pi$ equal identically the depths computed inside the upper cell $u(\delta(\pi))$ and lower cell $\ell(\delta(\pi))$ of the domino $\delta(\pi)$. Hence $w_v^{(K)}(\pi)$ is a shuffle of $w_v^{(K)}(u(\delta(\pi)))$ and $w_v^{(K)}(\ell(\delta(\pi)))$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For~(a), forgetting the depth decorations from $w_v^{(K)}(\pi)$ recovers the binary colour-interleaving word $\chi(\pi) \in \{B, R\}^n$ recording whether each value $y \in \{1,\dots,n\}$ is blue or red. Since $\delta(\pi)$ determines the global $x$-order of all $n$ points together with the relative $y$-order within $U$ and within $L$, and $\chi(\pi)$ uniquely specifies the exact $y$-coordinate of every point in $U$ and in $L$, the pair $(\delta(\pi), \chi(\pi))$ uniquely reconstructs $\pi$~\cite[Proposition~2.2]{brignall2026}.
+For~(b), the staircase-flattening map is strictly order-preserving on $x$-coordinates globally and strictly order-preserving on $y$-coordinates restricted to $U$ and restricted to $L$. Because $E_B$ and $m_B(b)$ depend exclusively on the pairwise $(x,y)$-order within $U$ (and $E_R$ and $m_R(r)$ depend exclusively on the pairwise $(x,y)$-order within $L$), both sets of externals and all depths $m_B, m_R$ are preserved identically under flattening.
+\end{proof}
+
+\begin{theorem}[General $(p,q)$-External Barrier Theorem]\label{thm:barrier}
+Let $\pi \in \Av(1324)$ with greedy staircase partition $(U, L)$, and let $p, q \ge 1$. Suppose $b \in U$ satisfies $m_B(b) \ge p$, $r \in L$ satisfies $m_R(r) \ge q$, and $y(b) < y(r)$. Then in the horizontal strip $(y(b), y(r))$ there occur
+\[
+  \bigl|\{e \in E_B : y(b) < y(e) < y(r)\}\bigr| \;\ge\; p
+  \qquad\text{or}\qquad
+  \bigl|\{f \in E_R : y(b) < y(f) < y(r)\}\bigr| \;\ge\; q.
+\]
+\end{theorem}
+
+\begin{proof}
+Suppose to the contrary that strictly fewer than $p$ blue externals and strictly fewer than $q$ red externals have $y$-coordinate in $(y(b), y(r))$. Since $m_B(b) \ge p$, there are at least $p$ distinct blue externals $e \in E_B$ with $x(b) < x(e)$ and $y(b) < y(e)$; since all $y$-coordinates in $\pi$ are distinct and fewer than $p$ satisfy $y(e) < y(r)$, by the pigeonhole principle at least one $e_i \in E_B$ satisfies $x(b) < x(e_i)$ and $y(r) < y(e_i)$. Symmetrically, since $m_R(r) \ge q$, at least one $f_j \in E_R$ satisfies $x(f_j) < x(r)$ and $y(f_j) < y(b)$. By staircase separation~(S2), $y(b) < y(r)$ implies $x(r) < x(b)$. Combining these inequalities gives
+\[
+  x(f_j) < x(r) < x(b) < x(e_i) \qquad\text{and}\qquad y(f_j) < y(b) < y(r) < y(e_i),
+\]
+so $(f_j, r, b, e_i)$ is an occurrence of $1324$ in $\pi$ (Figure~\ref{fig:barrier}(a)), a contradiction.
+\end{proof}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig2_barrier_automaton.pdf}
+  \caption{(a)~Four-line geometric proof of Theorem~\ref{thm:barrier}: if fewer than $p$ blue externals and fewer than $q$ red externals fall in the strip $y(b)<y<y(r)$, pigeonhole supplies $e_i\in E_B$ above $r$ and $f_j\in E_R$ below $b$, which together with staircase separation $x(r)<x(b)$ form a forbidden $1324$ pattern. (b)~$9$-state $(c_0, c_1)\in\{0,1,2\}^2$ deficit automaton for $K=2$ (whose Myhill--Nerode minimal quotient has $6$ states), shading states by their admissible red letters.}
+  \label{fig:barrier}
+\end{figure}
+
+For $K = 2$, Theorem~\ref{thm:barrier} on the $6$-letter alphabet $\{\bo, b_1, b_2, \ro, r_1, r_2\}$ forbids all four infinite regular families of factors between blue and red internal letters:
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+  \item $b_p \{b_1,b_2,r_1,r_2\}^* r_q$ for all $p,q\in\{1,2\}$ (the $4$-letter restriction of~\cite{brignall2026});
+  \item $b_2 \{b_1,b_2,r_1,r_2\}^* \bo \{b_1,b_2,r_1,r_2\}^* r_1$ (at most one $\bo$, zero $\ro$);
+  \item $b_1 \{b_1,b_2,r_1,r_2\}^* \ro \{b_1,b_2,r_1,r_2\}^* r_2$ (zero $\bo$, at most one $\ro$);
+  \item $b_2 w r_2$ for every word $w$ with $|w|_{\bo} \le 1$ and $|w|_{\ro} \le 1$ (including $b_2 \bo \ro r_2$ and $b_2 \ro \bo r_2$).
+\end{enumerate}
+
+\begin{proposition}[$9$-State Deficit Automaton and $6$-State Minimal Quotient for $K=2$]\label{prop:barrier_auto}
+A word $w \in \{\bo, b_1, b_2, \ro, r_1, r_2\}^*$ satisfies Theorem~\ref{thm:barrier} for all $p,q\in\{1,2\}$ if and only if it is accepted by the deterministic $9$-state deficit automaton $\mathcal{A}_9$ with state space $(c_0, c_1) \in \{0,1,2\}^2$, initial state $(0,0)$, and transitions:
+\begin{itemize}[leftmargin=1.8em]
+  \item On $\bo$: $(c_0, c_1) \mapsto (\max(c_0-1,0),\, \max(c_1-1,0))$.
+  \item On $b_1$: $(c_0, c_1) \mapsto (\max(c_0,1),\, c_1)$;\quad on $b_2$: $(c_0, c_1) \mapsto (2,\, c_1)$.
+  \item On $\ro$: $(c_0, c_1) \mapsto (0,\, c_0)$ (always admissible).
+  \item On $r_1$: admissible iff $c_0 = 0$, transitioning $(0, c_1) \mapsto (0, c_1)$.
+  \item On $r_2$: admissible iff $c_0 = 0$ and $c_1 = 0$, transitioning $(0, 0) \mapsto (0, 0)$.
+\end{itemize}
+Moreover, the Myhill--Nerode minimal deterministic automaton for this regular language has exactly $6$ states, obtained by collapsing $(c_0, c_1)$ whenever $c_1 \le c_0$ and $c_0 \ge 1$ into the equivalence classes $\{(0,0),\, (0,1),\, (0,2),\, (1,0),\, (1,2),\, (2,0)\}$.
+\end{proposition}
+
+\begin{proof}
+For any prefix $u$, define $D_k(u) := \max(\{0\} \cup \{p - |v|_{\bo} : u = u' b_p v,\; |v|_{\ro} = k\})$ for $k \in \{0, 1\}$. Reading a letter updates $(D_0, D_1)$ by the six rules above: $\bo$ decrements every active deficit by $1$ (floored at $0$); $b_p$ opens a $0$-$\ro$-separated deficit of $p$ in $D_0$ without changing $D_1$; $\ro$ shifts $0$-$\ro$-separated suffixes into the $1$-$\ro$-separated bucket ($D_1 \leftarrow D_0$, $D_0 \leftarrow 0$) while retiring $\ge 2$-$\ro$-separated suffixes (which already have $|v|_{\ro} \ge 2 \ge q$); $r_1$ violates Theorem~\ref{thm:barrier} iff $D_0 > 0$; and $r_2$ violates Theorem~\ref{thm:barrier} iff $D_0 > 0$ or $D_1 > 0$.
+
+For Myhill--Nerode minimality, observe first that whenever $c_1 \le c_0$ and $c_0 \ge 1$, the value of $c_1$ can never distinguish any continuation: $r_1, r_2$ are immediately blocked since $c_0 \ge 1$, $\ro$ overwrites $c_1 \leftarrow c_0$, $b_1, b_2$ preserve $c_1 \le c_0$, and $\bo$ decrements both simultaneously so $c_1$ reaches $0$ no later than $c_0$. Hence $(1,1) \sim (1,0)$ and $(2,2) \sim (2,1) \sim (2,0)$. Conversely, the remaining $6$ states $\{(0,0), (0,1), (0,2), (1,0), (1,2), (2,0)\}$ are reached from $(0,0)$ by $\{\varepsilon, b_1\ro, b_2\ro, b_1, b_2\ro b_1, b_2\}$ and have six pairwise distinct acceptance bit-vectors on the four suffixes $(r_1, r_2, \bo r_1, \bo r_2)$: namely $(1,1,1,1)$, $(1,0,1,1)$, $(1,0,1,0)$, $(0,0,1,1)$, $(0,0,1,0)$, and $(0,0,0,0)$.
+\end{proof}
+
+Our second structural constraint restricts the individual blue and red tape languages themselves.
+
+\begin{theorem}[Internal-Run Depth Monotonicity]\label{thm:monotonicity}
+Let $(U, L)$ be any $(\Av(213), \Av(132))$ pair.
+\begin{enumerate}[label=(\alph*),leftmargin=2.2em]
+  \item If $b_1, b_2 \in U$ satisfy $y(b_1) < y(b_2)$ with no blue external $e \in E_B$ in $(y(b_1), y(b_2))$ and $m_B(b_1) \ge 1$, then $x(b_1) < x(b_2)$ and $m_B(b_1) \ge m_B(b_2)$. In particular, in $w_v^{(2)}(U)$, the factor $b_1 b_2$ never occurs.
+  \item Symmetrically, if $r_1, r_2 \in L$ satisfy $y(r_1) < y(r_2)$ with no red external $f \in E_R$ in $(y(r_1), y(r_2))$ and $m_R(r_2) \ge 1$, then $x(r_1) < x(r_2)$ and $m_R(r_1) \le m_R(r_2)$. In particular, in $w_v^{(2)}(L)$, the factor $r_2 r_1$ never occurs.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For~(a), suppose $x(b_2) < x(b_1)$. Since $m_B(b_1) \ge 1$, there exists $e_0 \in E_B$ with $x(b_1) < x(e_0)$ and $y(b_1) < y(e_0)$. Because no blue external lies in $(y(b_1), y(b_2))$ and $y$-coordinates are distinct, we must have $y(b_2) < y(e_0)$. Thus $x(b_2) < x(b_1) < x(e_0)$ and $y(b_1) < y(b_2) < y(e_0)$, so $(b_2, b_1, e_0)$ is a $213$ pattern in $U$, contradicting~(S1). Hence $x(b_1) < x(b_2)$. Every $e \in E_B$ strictly NE of $b_2$ therefore satisfies $x(b_1) < x(b_2) < x(e)$ and $y(b_1) < y(b_2) < y(e)$, so it is also strictly NE of $b_1$, giving $m_B(b_2) \le m_B(b_1)$. Part~(b) is the exact reverse-complement dual using $\Av(132)$.
+\end{proof}
+
+By Theorem~\ref{thm:monotonicity}, every maximal internal run of $U$ has the form $b_2^a b_1^c$ ($a+c \ge 1$), and every maximal internal run of $L$ has the form $r_1^a r_2^c$ ($a+c \ge 1$). Moreover, the number of admissible length-$k$ lookahead buffers per tape drops from $3^k$ to $21$ at $k=3$ (instead of $27$) and $55$ at $k=4$ (instead of $81$), cutting the Cartesian lookahead product by more than half.
+
+% ============================================================================
+\section{Two-Parameter Domino Generating Function and Noncommutative Collapse}\label{sec:domino}
+
+\begin{definition}[Two-Parameter Weighting $(x, s_1)$]
+Fix positive weights $x, s_1 > 0$. For a depth-$2$ word $w \in \{\bo, b_1, b_2\}^*$ (or $\{\ro, r_1, r_2\}^*$), define its weight $\omega(w; x, s_1)$ by assigning:
+\begin{itemize}[leftmargin=1.8em]
+  \item weight $1$ to every external letter ($\bo$ or $\ro$);
+  \item weight $x$ to every internal letter ($b_1, b_2, r_1, r_2$);
+  \item weight $s_1$ to every \emph{singleton depth-$1$ internal run} (a maximal internal run of length $1$ consisting of a single $b_1$ or a single $r_1$);
+  \item weight $x$ to every other maximal internal run (any internal run of length $\ge 2$, or any singleton $b_2$ or $r_2$).
+\end{itemize}
+Set $\omega(\delta; x, s_1) := \omega(w_v^{(2)}(u(\delta)); x, s_1) \cdot \omega(w_v^{(2)}(\ell(\delta)); x, s_1)$, and define the weighted domino generating function
+\[
+  D(z; x, s_1) := \sum_{n=0}^{\infty} d_n(x, s_1) z^n, \qquad d_n(x, s_1) := \sum_{\delta \in \calD_n} \omega(\delta; x, s_1),
+\]
+with exponential growth rate $\mu(x, s_1) := \limsup_{n\to\infty} d_n(x, s_1)^{1/n}$.
+\end{definition}
+
+Why set every run weight other than $s_1$ equal to $x$? First, as proved in Section~\ref{sec:tightness}, the realizable periodic pairs $(\bo^\infty, (\ro r_2^m)^\infty)$ and $(\bo^\infty, (\ro r_1^m)^\infty)$ ($m\ge 2$) universally force every run weight other than $s_1$ to be $\ge x$ whenever $\lambda = 1 + 1/x$. Second, setting all those weights equal to $x$ triggers an exact algebraic collapse in the arch-system functional equation.
+
+\subsection{Arch-System Bijection and Depth Classification}\label{subsec:arch}
+
+We derive the exact functional equations for $D(z; x, s_1)$ directly from the arch-system bijection of Bevan, Brignall, Elvey Price, and Pantone~\cite[Propositions~3.2--3.3]{bbepp2020} (recalled in~\cite[Section~3.1]{brignall2026}):
+\begin{itemize}[leftmargin=1.8em]
+  \item Every permutation in $\Av_n(213)$ is in bijection with a noncrossing \emph{upper arch system} on $n$ points ordered left-to-right by $x$-coordinate, where each blue arc connects a consecutive-value ascent $(k, k+1)$ with $x(k) < x(k+1)$; no point is the left endpoint of more than one arc or the right endpoint of more than one arc. A blue point is an RL-maximum ($\bo$) iff it is \emph{not} a left endpoint of any blue arc. Thus maximal blue internal runs in value order are precisely maximal directed chains of consecutive blue arcs $q_m \to \dots \to q_1 \to q_0$ terminating at a $\bo = q_0$.
+  \item Symmetrically, every permutation in $\Av_n(132)$ is in bijection with a noncrossing \emph{lower arch system} on $n$ points ordered left-to-right by $x$-coordinate, where each red arc connects a consecutive-value ascent $(k, k+1)$ with $x(k) < x(k+1)$. A red point is an LR-minimum ($\ro$) iff it is \emph{not} a right endpoint of any red arc. Thus maximal red internal runs in value order are precisely maximal directed chains of consecutive red arcs $p_0 \to p_1 \to \dots \to p_m$ originating at an $\ro = p_0$.
+  \item A domino $\delta \in \calD_n$ is in bijection with an interleaving along the horizontal $x$-axis of an upper (blue) arch system and a lower (red) arch system avoiding the single $4$-point crossing configuration where a red arc $(x_1, x_3)$ and a blue arc $(x_2, x_4)$ strictly interleave ($x_1 < x_2 < x_3 < x_4$)~\cite[Proposition~3.3]{bbepp2020}. In particular, a red arc opened to the left of a blue arc $q \to q'$ may pass completely underneath $q \to q'$ (ending to the right of $q'$), and a red arc opened strictly inside $(x(q), x(q'))$ may either close inside or exit to the right of $q'$, but no red arc opened to the left of $q$ may close strictly inside $(x(q), x(q'))$. Equivalently, in left-to-right construction, every blue arc $q \to q'$ encloses a valid domino block $\sigma$ whose points never close any red arc opened prior to $q$.
+\end{itemize}
+
+The next two lemmas give the exact combinatorial dictionary translating external depths $m_R$ and $m_B$ into this left-to-right arch-system construction.
+
+\begin{lemma}[Lower-Cell Clean/Dirty Arc Characterization]\label{lem:lower_arcs}
+Scan a lower $\Av(132)$ arch system left-to-right by $x$-coordinate, maintaining the stack of currently open red arcs (arcs whose left endpoint has been visited and whose right endpoint lies further right).
+\begin{enumerate}[label=(\alph*),leftmargin=2.2em]
+  \item The red LR-minima ($\ro$) appear left-to-right in strictly decreasing value order. Consequently, an internal red point $r$ (the right endpoint of the innermost currently open red arc, belonging to the chain originating at some $\ro = p_0$) satisfies $m_R(r) = 1$ if and only if no new $\ro$ has been visited strictly to the right of $p_0$ prior to $r$; otherwise $m_R(r) \ge 2$.
+  \item Therefore, at every point during a left-to-right scan, at most \emph{one} open red arc—namely the rightmost (innermost) open red arc, if no newer $\ro$ has been placed to its right—is \emph{clean} (meaning its next right endpoint will have $m_R = 1$). All other open red arcs are \emph{dirty} (every subsequent right endpoint in their chain has $m_R \ge 2$).
+  \item Mark each dirty open red arc by the catalytic variable $v$, and mark the unique clean open red arc (if present) linearly by $w_1$ if $0$ internal points have been visited in its chain so far, and by $w_2$ if $\ge 1$ internal points have been visited in its chain so far. Whenever any new $\ro$ is visited (whether directly or inside a horizontally concatenated sub-domino), any previously open clean arc is buried to its left and becomes dirty ($w_1 \mapsto v$, $w_2 \mapsto v$). A maximal red internal run is a singleton $r_1$ run if and only if a $w_1$-arc is closed without continuing.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a)~By definition of LR-minima, the sequence of $\ro$'s ordered left-to-right has strictly decreasing $y$-values: $y(f_1) > y(f_2) > \dots > y(f_t)$ for $x(f_1) < x(f_2) < \dots < x(f_t)$. Let $r$ lie in the red chain originating at $f_s = p_0$. Because red arcs connect consecutive-value ascents, the chain builds consecutive values $y(f_s), y(f_s)+1, \dots, y(r)$ strictly to the right of $f_s$; in particular $y(r) > y(f_s)$ so $f_s$ lies strictly SW of $r$. For every $s' < s$, we have $y(f_{s'}) > y(f_s)$, and since all $y$-values in $L$ are distinct and $\{y(f_s)+1, \dots, y(r)\}$ are already occupied by points in $f_s$'s chain, we must have $y(f_{s'}) > y(r)$, so $f_{s'}$ does not lie SW of $r$. Conversely, every $f_{s''}$ with $s'' > s$ and $x(f_{s''}) < x(r)$ satisfies $x(f_{s''}) < x(r)$ and $y(f_{s''}) < y(f_s) < y(r)$, so $f_{s''}$ lies strictly SW of $r$. Therefore
+\[
+  m_R(r) \;=\; 1 + \bigl|\{f \in E_R : x(p_0) < x(f) < x(r)\}\bigr|,
+\]
+proving $m_R(r) = 1 \iff$ no $\ro$ occurs between $x(p_0)$ and $x(r)$.
+
+(b) and~(c)~follow immediately from the formula for $m_R(r)$: only the most recently opened $\ro$'s chain can have zero intervening $\ro$'s, and the moment any new $\ro$ appears to its right (including inside a concatenated block), $m_R(r) \ge 2$ for every future point of that chain. Notice in particular that if a chain starts at $p_0$ ($w_1$), visits an $r_1$ that \emph{continues} the chain ($w_1 \to w_2$, weight $x$), is then buried by a new $\ro$ ($w_2 \to v$, weight $1$), and finally closes at an $r_2$ ($v \to 1$, weight $x^2$), the total weight is $x \cdot x^2 = x^3$ (matching a length-$2$ dirty run $r_1 r_2$); the singleton factor $s_1$ is applied \emph{only} when $w_1$ closes without continuing (weight $x s_1$), which corresponds bijectively to a singleton $r_1$ run.
+\end{proof}
+
+\begin{lemma}[Upper-Cell Run Decomposition]\label{lem:upper_arcs}
+In any domino $\delta \in \calD_n$, consider a maximal chain of blue arcs $q_m \to q_{m-1} \to \dots \to q_1 \to q_0 = \bo$ ($m \ge 1$) in the upper arch system, where each arc $q_j \to q_{j-1}$ encloses a sub-domino $\sigma_j$ strictly between $x(q_j)$ and $x(q_{j-1})$.
+\begin{enumerate}[label=(\alph*),leftmargin=2.2em]
+  \item Every blue point inside $\sigma_j$ has $y$-coordinate strictly greater than $y(q_{j-1}) > y(q_j)$, hence lies strictly NE of $q_j$ (and of $q_m, \dots, q_j$).
+  \item A point $q_j$ in the chain has $m_B(q_j) = 1$ if and only if $\sigma_j, \sigma_{j-1}, \dots, \sigma_1$ all contain \emph{zero} blue points (i.e., each is a lower-only domino).
+  \item Consequently, weighting singleton $b_1$ runs by $s_1$ and all other blue runs by $x$, the generating series of maximal blue internal chains (excluding the terminal $\bo$) in the horizontal concatenation algebra is
+  \[
+    R_{\mathrm{up}} \;=\; s_1 x z\,p_L + x\bigl(S_{L0} - 1 - x z\,p_L\bigr) + x\, M_2,
+  \]
+  where $S_{L0} := (1 - xz\,p_L)^{-1}$, $S_{F0} := (1 - xz\,p_F)^{-1}$, and $M_2 := S_{F0} \star xz(p_F - p_L) \star S_{L0}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a)~Because $q_j \to q_{j-1}$ connects consecutive values $y(q_{j-1}) = y(q_j) + 1$ in $U \in \Av(213)$, no blue point in $\sigma_j$ can have $y$-coordinate between $y(q_j)$ and $y(q_{j-1})$. If a blue point $b \in \sigma_j$ satisfied $y(b) < y(q_j)$, then $(q_j, b, q_{j-1})$ would form a $213$ pattern in $U$, contradicting~(S1). Hence $y(b) > y(q_{j-1})$ for every blue point $b \in \sigma_j$.
+(b)~Because $q_0 = \bo$ is an RL-maximum of $U$, no blue point to the right of $q_0$ has $y > y(q_0)$, and since the chain has consecutive values $y(q_m) < \dots < y(q_0)$ no blue RL-maximum to the right of $q_0$ can lie in $(y(q_m), y(q_0))$. Thus the blue RL-maxima strictly NE of $q_j$ are $q_0$ together with the RL-maxima of the blue points inside $\sigma_j \cup \dots \cup \sigma_1$. Since every non-empty finite point set has at least one RL-maximum, $m_B(q_j) = 1$ iff $\sigma_j, \dots, \sigma_1$ contain zero blue points.
+(c)~By~(b) and Theorem~\ref{thm:monotonicity}, every maximal blue chain is either:
+(i)~a singleton $b_1$ ($m=1$, $\sigma_1 \in p_L$), contributing $s_1 x z\,p_L$;
+(ii)~a pure-$b_1$ chain of length $m \ge 2$ (all $\sigma_j \in p_L$), contributing $x\sum_{m\ge 2}(xz\,p_L)^m = x(S_{L0} - 1 - xz\,p_L)$; or
+(iii)~a dirty chain $b_2^a b_1^c$ ($a \ge 1, c \ge 0$), which factors uniquely at its rightmost $b_2$-arc (whose enclosed sub-domino $\sigma_{c+1}$ contains at least one blue point, hence lies in $p_F - p_L$), preceded by $a-1 \ge 0$ arbitrary domino arcs ($S_{F0}$) and followed by $c \ge 0$ lower-only arcs ($S_{L0}$), contributing $x\, S_{F0} \star xz(p_F - p_L) \star S_{L0} = x\,M_2$.
+\end{proof}
+
+\subsection{Concatenation Algebra and Exact Algebraic Collapse}
+
+Let $F(z; v, w_1, w_2) = A(z; v) + w_1 B_1(z; v) + w_2 B_2(z; v)$ be the generating function of dominoes weighted by $(x, s_1)$ and open red-arc markers $(v, w_1, w_2)$ from Lemma~\ref{lem:lower_arcs}, so $A(z; 0) = D(z; x, s_1)$. Let $U(z)$ count upper-only dominoes (empty lower cell), and $L(z; v, w_1, w_2) = 1 + L_A(z; v) + w_1 L_{B_1}(z; v) + w_2 L_{B_2}(z; v)$ count lower-only dominoes. Represent any domino class $p$ as a $4$-tuple $p = (u, h_A, h_{B_1}, h_{B_2})$ separating upper-only objects ($u$, containing zero $\ro$) from objects containing at least one lower point ($h_A, h_{B_1}, h_{B_2}$), with dirty projection $\mathrm{tot}(p) := u + h_A + v(h_{B_1} + h_{B_2})$. By Lemma~\ref{lem:lower_arcs}(c), placing a block $p_2$ to the right of $p_1$ obeys the associative upper-triangular concatenation product
+\begin{align*}
+  p_1 \star p_2 \;=\; \bigl(&u_1 u_2,\; h_{A,1} u_2 + \mathrm{tot}(p_1) h_{A,2},\\
+  &h_{B_1,1} u_2 + \mathrm{tot}(p_1) h_{B_1,2},\; h_{B_2,1} u_2 + \mathrm{tot}(p_1) h_{B_2,2}\bigr),
+\end{align*}
+because $u_2$ contains no $\ro$ (preserving $p_1$'s open red-arc state), whereas $h_{A,2}, h_{B_1,2}, h_{B_2,2}$ each contain at least one $\ro$ (burying any open clean arc of $p_1$ via $w_1, w_2 \mapsto v$, leaving $\mathrm{tot}(p_1)$ to the left and $p_2$'s own open red-arc state on the right). Let $p_F := (U, A-U, B_1, B_2)$, $p_L := (1, L_A, L_{B_1}, L_{B_2})$, and $T := \mathrm{tot}(p_F) = A + v(B_1 + B_2)$.
+
+\begin{theorem}[Noncommutative Concatenation Collapse and Single Catalytic Equation]\label{thm:collapse}
+Set $\Delta := s_1 - x$. In the concatenation algebra,
+\begin{equation}\label{eq:collapse}
+  (S_{L0} - 1) + M_2 \;=\; S_{F0} - 1.
+\end{equation}
+Consequently, $D(z; x, s_1)$ is governed by:
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+  \item the explicit quadratic for $U(z)$:
+  \begin{equation}\label{eq:U}
+    Q_U(z, U) := (1 - xzU)\bigl(U - 1 - zU - \Delta x z^2 U\bigr) - x^2 z^2 U^2 = 0;
+  \end{equation}
+  \item the explicit linear lower-only system (using $1 + L_A(z;0) = U(z)$ by reverse-complement symmetry):
+  \begin{align}
+    L_{B_1} &= \frac{z(1-xz)}{1 - xz - vz}(1 + L_A), \qquad L_{B_2} = \frac{xz}{1-xz} L_{B_1}, \nonumber\\
+    L_A &= \Bigl(1 + x s_1 z + \frac{x^3 z^2}{1-xz}\Bigr) L_{B_1} + xz\Bigl(1 + \frac{x}{v}\Bigr)\bigl(L_A - (U-1)\bigr); \label{eq:LA}
+  \end{align}
+  \item and, upon eliminating $B_1, B_2, A$ linearly in terms of $T = A + v(B_1+B_2)$ via $\Phi_0 := xz\bigl((1-xzT)^{-1}(1-xzU)^{-1} - 1\bigr)$, $\Phi := \Phi_0 + \Delta xz^2$, and $\kappa := 1 - z - \Phi$,
+  \begin{equation}\label{eq:B1B2}
+    B_1 = \frac{zT(1 + \Delta xz L_{B_1})}{\kappa}, \qquad
+    B_2 = \frac{xz B_1 + \Delta x z^2 T L_{B_2}}{\kappa - xz}, \qquad
+    A = T - v(B_1 + B_2),
+  \end{equation}
+  the explicit closed-form polynomial equation $P(z, v, T, D, U) = 0$ of degree $(3, 1, 4, 8, 2)$ in $(T, D, v, z, U)$ (linear in $D = A(z;0)$):
+  \begin{align}
+    P(z, v, T, D, U)
+    &\;=\; N_\kappa\,\Delta_{\mathrm{LA}}\Bigl(M_T\bigl(vT(1 - 2z - xz - vz - \Delta x z^2) - x^2 z T \nonumber\\
+    &\qquad\qquad\qquad\qquad - v + xz(v+x)D\bigr) - v x^2 z^2 T^2\Bigr) \nonumber\\
+    &\quad - \Delta x v z^2 T M_T\Bigl(N_\kappa N_{L_{\mathrm{tot}}} + M_T M_U\bigl(\Delta_{\mathrm{LA}} + \Delta x z N_{L_{B_1}}\bigr)\Bigr) \;=\; 0, \label{eq:P_closed}
+  \end{align}
+  where $M_T := 1 - xzT$, $M_U := 1 - xzU$, $N_\kappa := M_T M_U(1 - z + xz - \Delta x z^2) - xz$, $\Delta_{\mathrm{LA}} := v - vz(1 + x + v + \Delta xz) - x^2 z$, $N_{L_{B_1}} := z\bigl(v - xz(v+x)U\bigr)$, and $N_{L_{\mathrm{tot}}} := v - \Delta_{\mathrm{LA}} - xz(v+x)U$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+In the associative formal power series ring over the concatenation algebra, $S_{L0} - 1 = xz\,p_L \star S_{L0}$ and $S_{F0}^{-1} = 1 - xz\,p_F$, so
+\begin{align*}
+  (S_{L0} - 1) + M_2
+  &= S_{F0} \star \Bigl[(1 - xz\,p_F) \star xz\,p_L + xz(p_F - p_L)\Bigr] \star S_{L0} \\
+  &= S_{F0} \star \Bigl[xz\,p_F \star (1 - xz\,p_L)\Bigr] \star S_{L0}
+   = S_{F0} \star xz\,p_F = S_{F0} - 1.
+\end{align*}
+We now decompose any nonempty domino $\delta$ at its rightmost point $p_{\max}$ (the final step of the left-to-right arch scan; see~\cite[Section~3.2]{brignall2026}):
+\begin{itemize}[leftmargin=1.8em]
+  \item \emph{Case 1 ($p_{\max}$ is a red $\ro$):} By Lemma~\ref{lem:lower_arcs}(c), appending $\ro$ buries any open clean arc of the prefix ($T = A + v(B_1+B_2)$) and either closes immediately (no outgoing red arc: contributes $zT$ to $A$) or opens a fresh clean arc with $0$ internal points (contributes $zT$ to $B_1$).
+  \item \emph{Case 2 ($p_{\max}$ is a red internal point $r_1$ or $r_2$):} By noncrossing of lower arcs, $p_{\max}$ is the right endpoint of the innermost currently open red arc. If a clean arc is open ($B_1$ or $B_2$), $p_{\max} = r_1$ either closes the clean arc (contributing $x s_1 z B_1$ or $x^2 z B_2$ to $A$) or continues it (contributing $x z (B_1 + B_2)$ to $B_2$). If no clean arc is open ($A$) and at least one dirty $v$-arc is open ($A - A(z;0) = A - D$), $p_{\max} = r_2$ either closes the innermost dirty arc (contributing $x^2 z (A - D)/v$ to $A$) or continues it (contributing $x z (A - D)$ to $A$).
+  \item \emph{Case 3 ($p_{\max}$ is a bare blue $\bo$ with no incoming blue arc):} Appending a bare $\bo$ leaves the open red-arc state unchanged, contributing $z A$, $z B_1$, $z B_2$ to $A, B_1, B_2$ respectively.
+  \item \emph{Case 4 ($p_{\max}$ is a blue $\bo$ terminating a nonempty blue internal chain):} By Lemma~\ref{lem:upper_arcs}(c) and~\eqref{eq:collapse}, the chain and its terminal $\bo$ appended to the prefix $p_F$ generate
+  \[
+    z\,p_F \star R_{\mathrm{up}} \;=\; z\,p_F \star \bigl(x(S_{F0} - 1) + \Delta x z\,p_L\bigr)
+    \;=\; (S_{F0} - 1 - xz\,p_F) + \Delta x z^2\, p_F \star p_L.
+  \]
+\end{itemize}
+For lower-only dominoes (Cases~1 and~2 only, with empty domino $1$), collecting the $L_{B_1}, L_{B_2}, L_A$ coefficients gives $L_{B_1} = z(1 + L_A + v(L_{B_1}+L_{B_2}))$, $L_{B_2} = xz(L_{B_1} + L_{B_2})$, and $L_A = L_{B_1} + x s_1 z L_{B_1} + x^2 z L_{B_2} + xz(1+x/v)(L_A - L_A(z;0))$; solving the first two linearly and using $1 + L_A(z;0) = U(z)$ yields~\eqref{eq:LA}. For upper-only dominoes (Cases~3 and~4 only, setting $p_F = (U,0,0,0)$ and $p_L = (1,0,0,0)$), we obtain $U = 1 + zU + (x^2 z^2 U^2)/(1-xzU) + \Delta x z^2 U$, which clears to~\eqref{eq:U}.
+
+For general dominoes, the upper-triangular inverse in the concatenation algebra has the exact closed form
+\[
+  S_{F0} = \Bigl(\frac{1}{1-xzU},\; \frac{xz(A-U)}{(1-xzT)(1-xzU)},\; \frac{xz B_1}{(1-xzT)(1-xzU)},\; \frac{xz B_2}{(1-xzT)(1-xzU)}\Bigr),
+\]
+verified directly by checking $(1 - xz\,p_F) \star S_{F0} = (1, 0, 0, 0)$. Projecting Cases~1--4 onto $B_1$, $B_2$, and $A = u + h_A$ immediately gives $B_1 = zT + (z + \Phi)B_1 + \Delta x z^2 T L_{B_1}$, $B_2 = (z + xz + \Phi)B_2 + xz B_1 + \Delta x z^2 T L_{B_2}$—solving to~\eqref{eq:B1B2}—and
+\begin{align}
+  A &= 1 + zT + (z + \Phi)A + x s_1 z B_1 + x^2 z B_2 + xz\Bigl(1 + \frac{x}{v}\Bigr)(A - D) \nonumber\\
+    &\quad + \Bigl(\frac{1}{1-xzU} - 1 - xzU\Bigr) - U\Phi_0 + \Delta x z^2 T L_A. \label{eq:A_full}
+\end{align}
+Substituting~\eqref{eq:LA} and~\eqref{eq:B1B2} into~\eqref{eq:A_full} yields~\eqref{eq:P_closed} directly by elementary algebra: all four spurious factors $(1-xz)$, $M_U$, $\Delta_{\mathrm{LA}}$, and $N_{\kappa - xz}$ cancel identically prior to clearing denominators, as detailed line-by-line in Appendix~\ref{app:catalytic} (and independently cross-checked in pure rational arithmetic by certificate~\texttt{C03} for both parameter pairs). Because the clearing denominator $v M_T N_\kappa \Delta_{\mathrm{LA}}$ is a nonzero element of the integral domain $\QQ[[z,v]]$ (with $M_T = 1+O(z)$, $N_\kappa = 1+O(z)$, and $\Delta_{\mathrm{LA}} = v - x^2 z + O(z^2, vz)$), the identity $P(z, v, T(z,v), D(z), U(z)) = 0$ holds identically in $\QQ[[z,v]]$.
+\end{proof}
+
+\subsection{Non-Degenerate Blow-Up and Exact Rational Krawczyk Certification}
+
+By the catalytic method of Bousquet-M\'elou and Jehanne~\cite{bmj2006}, differentiating the identity $P(z,v,\allowbreak T(z,v),\allowbreak D(z),\allowbreak U(z)) = 0$ with respect to $v$ shows that any formal power series branch $v_1(z)$ solving $P_T = 0$ also satisfies $P_v = 0$. Crucially, for our equation~\eqref{eq:P_closed}, the catalytic branch $v_1(z)$ is a \emph{regular} power series in $z$ (with no $\sqrt{z}$ Puiseux ramification), and an elementary polynomial blow-up renders the $4\times 4$ Bousquet-M\'elou--Jehanne system strictly non-singular down to $z = 0$ for \emph{all} $x, s_1 > 0$.
+
+\begin{proposition}[Universal Non-Degenerate $z=0$ Blow-Up and Krawczyk Analyticity]\label{prop:krawczyk}
+Let $x, s_1 > 0$, set $u_2 := 1 + x s_1$ and $d_2 := 4 + 2 x s_1$, and introduce the shifted coordinates $\tilde{\mathbf{w}} = (\tilde{v}, \tilde{T}, \tilde{D}, \tilde{U})$ via
+\[
+  v = x^2 z + z^2 \tilde{v}, \quad
+  T = 1 + 2z + z^2 \tilde{T}, \quad
+  D = 1 + 2z + d_2 z^2 + z^3 \tilde{D}, \quad
+  U = 1 + z + u_2 z^2 + z^3 \tilde{U}.
+\]
+With $Q_U$ from~\eqref{eq:U} and $P$ from~\eqref{eq:P_closed}, define the reduced polynomial system
+\[
+  \tilde{\mathcal{G}}(z; \tilde{\mathbf{w}}) := \Bigl(\frac{Q_U}{z^3},\; \frac{P}{z^6},\; \frac{P_T}{z^4},\; \frac{P_v}{z^4}\Bigr) \;\in\; \ZZ[x, s_1][z, \tilde{v}, \tilde{T}, \tilde{D}, \tilde{U}]^4.
+\]
+\begin{enumerate}[label=(\alph*),leftmargin=2.2em]
+  \item For every $x, s_1 > 0$, the complete solution set of $\tilde{\mathcal{G}}(0; \tilde{\mathbf{w}}) = 0$ in $\CC^4$ consists of the degenerate line $\tilde{v} = x^2(x+1)$ (along which $\det D_{\tilde{\mathbf{w}}}\tilde{\mathcal{G}}(0) = 0$) together with the \emph{unique} non-degenerate root
+  \begin{equation}\label{eq:w0_universal}
+    \tilde{\mathbf{w}}_0(x, s_1) \;=\; \Bigl(x^2(x+2),\;\; 2s_1 x + x^2 + 4,\;\; 2(5s_1 x + x^3 + x^2 + 4),\;\; 2s_1 x + x^3 + x^2 + 1\Bigr),
+  \end{equation}
+  at which the $4\times 4$ Jacobian determinant is universally non-vanishing:
+  \begin{equation}\label{eq:detJ0}
+    \det D_{\tilde{\mathbf{w}}}\tilde{\mathcal{G}}\bigl(0; \tilde{\mathbf{w}}_0(x, s_1)\bigr) \;=\; -x^8 \;\neq\; 0.
+  \end{equation}
+  In particular,
+  \begin{align*}
+    \text{at }(3/4, 21/25):\quad &\tilde{\mathbf{w}}_0 = \Bigl(\tfrac{99}{64},\; \tfrac{2329}{400},\; \tfrac{2603}{160},\; \tfrac{5191}{1600}\Bigr),\\
+    \text{at }(149/200, 837/1000):\quad &\tilde{\mathbf{w}}_0 = \Bigl(\tfrac{12{,}188{,}349}{8{,}000{,}000},\; \tfrac{1{,}160{,}431}{200{,}000},\; \tfrac{64{,}690{,}749}{4{,}000{,}000},\; \tfrac{25{,}725{,}189}{8{,}000{,}000}\Bigr).
+  \end{align*}
+  \item Suppose $(x, s_1) \in \QQ_{>0}^2$ and $0 = z_0 < z_1 < \dots < z_M = z_{\mathrm{cert}}$ is a rational partition of $[0, z_{\mathrm{cert}}]$ equipped with affine tubes $\tilde{\mathbf{w}}_j(z) = \mathbf{c}_j + \mathbf{s}_j(z - z_{\mathrm{mid},j}) + [-\mathbf{r}_j, \mathbf{r}_j]$ and rational preconditioning matrices $Y_j \in \QQ^{4\times 4}$ such that on each interval $I_j = [z_{j-1}, z_j]$ the linear-predictor Krawczyk operator for the primitive integer scaling of $\tilde{\mathcal{G}}$ satisfies $\|I_4 - Y_j D_{\tilde{\mathbf{w}}}\tilde{\mathcal{G}}(I_j, B_j)\|_\infty < 1$ and $K_j(I_j, B_j) \subset \mathrm{int}([-\mathbf{r}_j, \mathbf{r}_j])$, with $\tilde{\mathbf{w}}_0 \in \mathrm{int}(B_1(0))$ and a point-Krawczyk box inside $B_j(z_j) \cap B_{j+1}(z_j)$ at every junction $z_j$. Then $D(z; x, s_1)$ extends analytically across $[0, z_{\mathrm{cert}}]$, and hence by Pringsheim's theorem $\rho(D) > z_{\mathrm{cert}}$ and $\mu(x, s_1) < 1/z_{\mathrm{cert}}$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For~(a), substituting the blow-up coordinates into~\eqref{eq:U} and~\eqref{eq:P_closed} shows directly (Appendix~\ref{app:catalytic}, equations~\eqref{eq:gU0}--\eqref{eq:gPv0}) that $\tilde{\mathcal{G}}(0; \tilde{\mathbf{w}})$ equals
+\begin{align*}
+  g_U(0) &= \tilde{U} - (2s_1 x + x^3 + x^2 + 1), \qquad g_{P_T}(0) = \bigl(x^2(x+1) - \tilde{v}\bigr)\bigl(x^2(x+2) - \tilde{v}\bigr),\\
+  g_P(0) &= \bigl(x^2(x+1) - \tilde{v}\bigr)\Bigl((2s_1 x + x^2 + 4 - \tilde{T})\tilde{v} + x^2(x+2)\tilde{T} - x^2 \tilde{D} - 2s_1 x^4 + 6s_1 x^3 + x^5 - 4x^3\Bigr),\\
+  g_{P_v}(0) &= (2\tilde{T} - 4s_1 x - 2x^2 - 8)\tilde{v} - x^2(2x+3)\tilde{T} + x^2 \tilde{D} + 4s_1 x^4 - 4s_1 x^3 + x^4 + 8x^3 + 4x^2.
+\end{align*}
+The equation $g_{P_T}(0) = 0$ immediately forces $\tilde{v} \in \{x^2(x+1),\, x^2(x+2)\}$. On $\tilde{v} = x^2(x+1)$, both $\nabla g_P(0)$ and $\nabla g_{P_T}(0)$ are scalar multiples of $e_{\tilde{v}}$, so $\det D_{\tilde{\mathbf{w}}}\tilde{\mathcal{G}}(0) = 0$. On $\tilde{v} = \tilde{v}_0 := x^2(x+2)$, the term $\tilde{T}$ cancels from $g_P(0) = (-x^2)\bigl(10s_1 x^3 + 2x^5 + 2x^4 + 8x^2 - x^2 \tilde{D}\bigr) = 0$, uniquely determining $\tilde{D} = \tilde{D}_0 := 2(5s_1 x + x^3 + x^2 + 4)$; substituting into $g_{P_v}(0) = x^2\bigl(\tilde{T} + \tilde{D} - 12s_1 x - 2x^3 - 3x^2 - 12\bigr) = 0$ uniquely determines $\tilde{T} = \tilde{T}_0 := 2s_1 x + x^2 + 4$; and $g_U(0) = 0$ uniquely determines $\tilde{U} = \tilde{U}_0 := 2s_1 x + x^3 + x^2 + 1$. Moreover, at $\tilde{\mathbf{w}}_0$ the Jacobian $D_{\tilde{\mathbf{w}}}\tilde{\mathcal{G}}(0; \tilde{\mathbf{w}}_0)$ is block-triangular in the ordering $(\tilde{U}, \tilde{v}, \tilde{D}, \tilde{T})$ with diagonal pivots $(1,\; x^2,\; x^4,\; x^2)$ and odd permutation parity, giving $\det D_{\tilde{\mathbf{w}}}\tilde{\mathcal{G}}(0; \tilde{\mathbf{w}}_0) = -x^8 \neq 0$.
+
+For~(b), the combinatorial series $D(z; x, s_1)$, $U(z)$, and $T(z, v)$ all have positive radii of convergence in $\CC$ (their coefficients are bounded above by the unweighted domino counts $d_n(1,1) = O((27/4)^n)$~\cite{bbepp2020} times $\max(1,x,s_1)^{2n}$, so their radii of convergence are bounded below by a positive constant). Directly from the dominoes of size $n \le 2$, we have $u_1 = 1$, $u_2 = 1 + xs_1$ (permutations $21$ and $12$), $d_1 = 2$ ($\bo, \ro$), $d_2 = 4 + 2xs_1$ ($2$ upper-only, $2$ lower-only, $2$ mixed), and $[z^1]T(z,v) = 2 + v$ (the size-$1$ domino $\ro$ contributes both to $A$ and to $B_1$). Consequently, substituting $v = x^2 z + z^2 \tilde{v}$ into the combinatorial series gives $T(z, x^2 z + z^2 \tilde{v}) = 1 + 2z + O(z^2)$, $D(z) = 1 + 2z + d_2 z^2 + O(z^3)$, and $U(z) = 1 + z + u_2 z^2 + O(z^3)$, so the holomorphic two-variable function
+\[
+  H(z, \tilde{v}) \;:=\; z^{-4} P_T\bigl(z,\, x^2 z + z^2 \tilde{v},\, T(z, x^2 z + z^2 \tilde{v}),\, D(z),\, U(z)\bigr)
+\]
+satisfies $H(0, \tilde{v}) = g_{P_T}(0) = \bigl(x^2(x+1) - \tilde{v}\bigr)\bigl(x^2(x+2) - \tilde{v}\bigr)$. At $(z, \tilde{v}) = (0, \tilde{v}_0)$ we have $H(0, \tilde{v}_0) = 0$ and $\partial_{\tilde{v}} H(0, \tilde{v}_0) = x^2 \neq 0$, so by the $1$-variable Analytic Implicit Function Theorem there exists a unique holomorphic function $\tilde{v}_1(z)$ on a disc $|z| < \varepsilon_1$ with $\tilde{v}_1(0) = \tilde{v}_0$ and $H(z, \tilde{v}_1(z)) \equiv 0$. Setting $v_1(z) := x^2 z + z^2 \tilde{v}_1(z)$ and differentiating $P(z,v,T(z,v),D(z),U(z)) \equiv 0$ in $v$ at $v = v_1(z)$ forces $P_v = 0$ identically on $|z| < \varepsilon_1$. Hence the combinatorial quadruple $\tilde{\mathbf{w}}_{\mathrm{comb}}(z) := (\tilde{v}_1(z), \tilde{T}_{\mathrm{comb}}(z), \tilde{D}_{\mathrm{comb}}(z), \tilde{U}_{\mathrm{comb}}(z))$ is holomorphic on $|z| < \varepsilon_1$ and satisfies $\tilde{\mathcal{G}}(z; \tilde{\mathbf{w}}_{\mathrm{comb}}(z)) \equiv 0$ with $\tilde{v}_1(0) = \tilde{v}_0$. By part~(a), the unique solution of $\tilde{\mathcal{G}}(0; \tilde{\mathbf{w}}) = 0$ with $\tilde{v} = \tilde{v}_0$ is $\tilde{\mathbf{w}}_0$, so necessarily $\tilde{\mathbf{w}}_{\mathrm{comb}}(0) = \tilde{\mathbf{w}}_0$ (also cross-checked directly against all $2{,}467$ dominoes up to $n=6$ in~\texttt{C02}).
+
+Next, because $\det D_{\tilde{\mathbf{w}}}\tilde{\mathcal{G}}(0; \tilde{\mathbf{w}}_0) = -x^8 \neq 0$, the $4$-variable Analytic Implicit Function Theorem guarantees a unique holomorphic solution $\tilde{\mathbf{w}}_{\mathrm{IFT}}(z)$ of $\tilde{\mathcal{G}} = 0$ near $z=0$ with $\tilde{\mathbf{w}}_{\mathrm{IFT}}(0) = \tilde{\mathbf{w}}_0$; therefore $\tilde{\mathbf{w}}_{\mathrm{comb}}(z) \equiv \tilde{\mathbf{w}}_{\mathrm{IFT}}(z)$ on a neighbourhood of $0$.
+
+Finally, on each interval $I_j = [z_{j-1}, z_j]$, the Krawczyk bound $\|I_4 - Y_j D_{\tilde{\mathbf{w}}}\tilde{\mathcal{G}}(I_j, B_j)\|_\infty < 1$ implies non-singularity of $D_{\tilde{\mathbf{w}}}\tilde{\mathcal{G}}(z; \tilde{\mathbf{w}})$ throughout $I_j \times B_j$ and, by Banach's contraction principle, a unique solution $\tilde{\mathbf{w}}_j(z) \in B_j(z)$ for every $z \in I_j$ (extending holomorphically to a complex neighbourhood of $I_j$ by the Analytic Implicit Function Theorem). At every junction $z_j$, the point-Krawczyk box lies inside $B_j(z_j) \cap B_{j+1}(z_j)$, forcing $\tilde{\mathbf{w}}_j(z_j) = \tilde{\mathbf{w}}_{j+1}(z_j)$ by uniqueness inside each box; likewise $\tilde{\mathbf{w}}_0 \in \mathrm{int}(B_1(0))$ forces $\tilde{\mathbf{w}}_1(0) = \tilde{\mathbf{w}}_0$. Gluing these local holomorphic branches produces a single holomorphic function $\tilde{\mathbf{w}}_{\mathrm{Kr}}(z)$ on a connected open neighbourhood $\Omega \subset \CC$ of $[0, z_{\mathrm{cert}}]$ agreeing with $\tilde{\mathbf{w}}_{\mathrm{comb}}(z)$ near $0$. By the Identity Theorem for holomorphic functions, $\tilde{\mathbf{w}}_{\mathrm{Kr}}$ is the analytic continuation of $\tilde{\mathbf{w}}_{\mathrm{comb}}$ across $[0, z_{\mathrm{cert}}]$. Since $d_n(x, s_1) \ge 0$ for all $n \ge 0$, Pringsheim's theorem~\cite[Theorem~IV.6]{flajolet2009} rules out any complex singularity of $D(z; x, s_1)$ of modulus $\le z_{\mathrm{cert}}$, proving $\rho(D) > z_{\mathrm{cert}}$ and $\mu(x, s_1) = 1/\rho(D) < 1/z_{\mathrm{cert}}$.
+\end{proof}
+
+Certificates \texttt{C04} and \texttt{C05} verify Proposition~\ref{prop:krawczyk}(b) in pure rational arithmetic (exact $1$-variable polynomial expansion along each affine segment to eliminate interval wrapping), yielding:
+\begin{align*}
+  \mu\!\left(\tfrac{3}{4},\, \tfrac{21}{25}\right) &< \frac{100{,}000}{17{,}859} = 5.59941766\ldots \quad (\text{66 steps, exact }\mu_* = 5.59932153\ldots),\\
+  \mu\!\left(\tfrac{149}{200},\, \tfrac{837}{1000}\right) &< \frac{40{,}000}{7{,}173} = 5.57646731\ldots \quad (\text{64 steps, exact }\mu_* = 5.57631007\ldots).
+\end{align*}
+Figure~\ref{fig:pareto}(b) illustrates the certified continuation curves and adaptive step sizes $\Delta z_j$ approaching the square-root branch singularities.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig3_pareto_krawczyk.pdf}
+  \caption{(a)~Pareto frontier of $\lambda \cdot \mu(x, s_1)$ against $x$ ($\lambda = 1+1/x$), showing our $(x, s_1)$ infinite-lookahead floor ($N=50$ series estimate), the $k=3$ ($7{,}106$-state) and $k=4$ ($48{,}683$-state) automata, and our two exact-$\QQ$ Krawczyk-certified records (stars). (b)~Certified rational Krawczyk continuation of $D(z; x, s_1)$ across $[0, z_{\mathrm{cert}}]$ for both parameter pairs, with inset showing adaptive step refinement $\Delta z_j$ near the dominant singularity.}
+  \label{fig:pareto}
+\end{figure}
+
+% ============================================================================
+\section{Minimized Lookahead Shuffle Automata and Integer Certificates}\label{sec:automaton}
+
+Fix lookahead depth $k \ge 2$ and rational weights $(x, s_1) \in \QQ_{>0}^2$. A crucial efficiency advantage of our two-parameter $(x, s_1)$ weighting is that distinguishing singleton depth-$1$ internal runs from all other internal runs requires \emph{zero additional automaton states} beyond tracking the current $k$-letter lookahead buffers $u_{[1..k]} \in \mathcal{W}_B^{(k)}$ (avoiding $b_1 b_2$) and $\ell_{[1..k]} \in \mathcal{W}_R^{(k)}$ (avoiding $r_2 r_1$), the $9$-state deficit register $(c_0, c_1) \in \{0,1,2\}^2$, and two single-bit run-continuation flags $b_{\mathrm{in}}, r_{\mathrm{in}} \in \{0,1\}$ (collapsed to $0$ whenever $u_1 = \bo$ or $\ell_1 = \ro$, respectively).
+
+Specifically, when the blue tape reads $u_1$ (with lookahead next letter $u_2$, where EOF is padded with externals $\bo, \ro$):
+\begin{itemize}[leftmargin=1.8em]
+  \item if $u_1 = \bo$, the transition weight is $\tau_0 = 1$ and $b'_{\mathrm{in}} = 0$;
+  \item if $u_1 \in \{b_1, b_2\}$ and $b_{\mathrm{in}} = 1$ (continuing an internal run), the weight is $\tau_1 = 1/x$ and $b'_{\mathrm{in}} = 1$;
+  \item if $u_1 = b_1$, $b_{\mathrm{in}} = 0$, and $u_2 = \bo$ (a singleton depth-$1$ run), the weight is $\tau_3 = 1/(x s_1)$ and $b'_{\mathrm{in}} = 1$;
+  \item otherwise (starting any other internal run: $u_1 = b_2$, or $u_1 = b_1$ with $u_2 = b_1$), the weight is $\tau_2 = 1/x^2$ and $b'_{\mathrm{in}} = 1$.
+\end{itemize}
+The red transition weights follow the identical symmetric rule using $(\ell_1, \ell_2, r_{\mathrm{in}})$, and a red step is admissible iff $\ell_1 = \ro$, or $(\ell_1 = r_1 \land c_0 = 0)$, or $(\ell_1 = r_2 \land c_0 = c_1 = 0)$ (Proposition~\ref{prop:barrier_auto}). Notice that by Theorem~\ref{thm:monotonicity}, a red run starting with $r_1$ followed by $r_2$ sees $\ell_2 = r_2 \neq \ro$, so it immediately receives $\tau_2 = 1/x^2$ on $r_1$ and $\tau_1 = 1/x$ on $r_2$, matching its domino weight $x^2 \cdot x = x^3$ exactly without any retroactive correction. Thus, for every domino $\delta \in \calD_n$ and every valid shuffle $w$ of $(u(\delta), \ell(\delta))$, the product of transition weights along the accepting path equals $\omega(\delta; x, s_1)^{-1}$ identically.
+
+Let $L \in \ZZ_{>0}$ be the least common denominator of $\{\tau_0, \tau_1, \tau_2, \tau_3, \lambda\}$, and set integer weights $w_j := L \tau_j \in \ZZ_{>0}$ and $\lambda_{\mathrm{int}} := L \lambda \in \ZZ_{>0}$.
+
+\begin{theorem}[Scaled Integer Transfer Theorem]\label{thm:transfer}
+Let $Q$ be the finite set of reachable states of the minimized depth-$k$ lookahead shuffle automaton, and let $K : Q \to \ZZ_{>0}$ satisfy, for every $q \in Q$,
+\begin{equation}\label{eq:bellman}
+  w_B(q) \max_{t\in\{0,1,2\}} K\bigl(\delta_B(q, t)\bigr)
+  \;+\; \mathbf{1}_{\mathrm{ok}}(q)\, w_R(q) \max_{t\in\{0,1,2\}} K\bigl(\delta_R(q, t)\bigr)
+  \;\le\; \lambda_{\mathrm{int}} \, K(q).
+\end{equation}
+Then for every domino $\delta \in \calD_n$, the number of admissible shuffles of $(w_v^{(2)}(u(\delta)), w_v^{(2)}(\ell(\delta)))$ is at most $K_{\max} \, \lambda^n \, \omega(\delta; x, s_1)$, where $K_{\max} = \max_Q K$. Summing over $\delta \in \calD_n$ and invoking Proposition~\ref{prop:encoding} yields
+\[
+  |\Av_n(1324)| \;\le\; K_{\max}\, \lambda^n\, d_n(x, s_1),
+  \qquad\text{and hence}\qquad
+  \gr(\Av(1324)) \;\le\; \lambda \cdot \mu(x, s_1).
+\]
+\end{theorem}
+
+\begin{proof}
+By induction on the remaining combined tape length $m = |u| + |\ell|$, the scaled worst-case weighted shuffle sum $F_m(q)$ satisfies $F_0(q) = 1 \le K(q)$ (since $K(q) \ge 1$) and
+\[
+  F_{m+1}(q) \le w_B(q)\max_t F_m(\delta_B(q,t)) + \mathbf{1}_{\mathrm{ok}}(q)\,w_R(q)\max_t F_m(\delta_R(q,t))
+  \le \lambda_{\mathrm{int}}^m \cdot \lambda_{\mathrm{int}} K(q) = \lambda_{\mathrm{int}}^{m+1} K(q),
+\]
+using~\eqref{eq:bellman}. Dividing by $L^n$ and multiplying by $\omega(\delta; x, s_1)$ gives at most $K(q_{\mathrm{init}})\,\lambda^n\,\omega(\delta; x, s_1) \le K_{\max}\,\lambda^n\,\omega(\delta; x, s_1)$ admissible shuffles per domino. Summing over all $\delta \in \calD_n$, applying Proposition~\ref{prop:encoding}, and taking $n$-th roots concludes the proof.
+\end{proof}
+
+Using Perron--Frobenius power iteration followed by exact $128$-bit monotone integer Bellman polishing $K(q) \leftarrow \lceil (\mathrm{LHS}(q))/\lambda_{\mathrm{int}} \rceil$, we obtain \emph{zero-slack} exact integer certificates achieving the theoretical lower bound $\lambda = 1 + 1/x$ identically for both $k=3$ and $k=4$ (Table~\ref{tab:certs}).
+
+\begin{table}[t]
+\centering
+\caption{Summary of exact-$\ZZ$ Bellman certificates, exact-$\QQ$ Krawczyk continuation certificates, and certified upper bounds on $\gr(\Av(1324))$, compared with Brignall~\cite{brignall2026}.}
+\label{tab:certs}
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{3.5pt}
+\footnotesize
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+Model & $|Q|$ & $(x, s_1)$ & Exact $\lambda$ & $z_{\mathrm{cert}}$ (steps) & $\mu_{\mathrm{ub}}$ & Certified $\lambda \mu_{\mathrm{ub}}$ & Exact $\lambda \mu_*$ \\
+\midrule
+Brignall $k=3$~\cite{brignall2026} & $2{,}244$ & $(0.8632, 0.8632)$ & $2.15854$ & --- & $6.10007$ & $13.167248$ & $13.167248$ \\
+\textbf{Ours $k=3$ (Lean~4)} & $\mathbf{7{,}106}$ & $(\frac{3}{4},\,\frac{21}{25})$ & $\frac{7}{3}$ & $\frac{17859}{100000}$ ($66$) & $5.599418$ & $\mathbf{13.065308}$ & $13.065084$ \\
+\textbf{Ours $k=4$ (Record)} & $\mathbf{48{,}683}$ & $(\frac{149}{200},\,\frac{837}{1000})$ & $\frac{349}{149}$ & $\frac{7173}{40000}$ ($64$) & $5.576467$ & $\mathbf{13.061659}$ & $13.061290$ \\
+\midrule
+$\infty$-floor ($N{=}50$ est.) & $\infty$ & $(0.715,\, 0.8300)$ & $2.39860$ & --- & $5.4420$ & --- & $\approx 13.0532$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Combining Table~\ref{tab:certs} with Theorem~\ref{thm:transfer} and Proposition~\ref{prop:krawczyk} yields Theorem~\ref{thm:main}:
+\begin{itemize}[leftmargin=1.8em]
+  \item For $k=3$ ($|Q|=7{,}106$, $L=63$, integer weights $\{63, 84, 112, 100\}$, $\lambda_{\mathrm{int}}=147$, $K\in[10{,}001,\, 399{,}856]$, $1{,}293$ tight states): $\gr(\Av(1324)) \le \frac{7}{3} \cdot \frac{100{,}000}{17{,}859} = \frac{700{,}000}{53{,}577} < 13.065308$.
+  \item For $k=4$ ($|Q|=48{,}683$, $L=18{,}582{,}237$, $\lambda_{\mathrm{int}}=43{,}524{,}837$, $K\in[100{,}003,\, 8{,}147{,}765]$, $440$ tight states): $\gr(\Av(1324)) \le \frac{349}{149} \cdot \frac{40{,}000}{7{,}173} = \frac{13{,}960{,}000}{1{,}068{,}777} < 13.061659$.
+\end{itemize}
+
+% ============================================================================
+\section{Exact Infinite-Lookahead Tightness and the \texorpdfstring{$(01)^\infty \times (01)^\infty$}{(01) x (01)} Barrier}\label{sec:tightness}
+
+Can deeper lookahead ($k \ge 5$) or higher witness depth ($K \ge 3$) push the $(x, s_1)$ weighting family below the CJS threshold $13.0020$? We prove that within the $(x, s_1)$ weighting family, the answer is strictly \emph{no}, by constructing an explicit realizable family of $1324$-avoiding permutations that enforces an exact closed-form lower bound on $\lambda(x, s_1)$.
+
+\begin{theorem}[Exact Infinite-Lookahead Barrier for the $(x, s_1)$ Family]\label{thm:tightness}
+For any $x, s_1 > 0$, let $s_{\mathrm{valid}}^{(\infty)}(u(\delta), \ell(\delta))$ denote the number of shuffles of $(w_v^{(\infty)}(u(\delta)), w_v^{(\infty)}(\ell(\delta)))$ obeying the General $(p,q)$-External Barrier Theorem (Theorem~\ref{thm:barrier}) for all $p, q \ge 1$, and let $s_{\mathrm{part}}(u(\delta), \ell(\delta))$ denote the smaller count of shuffles $w$ whose reconstructed permutation $\pi_w$ belongs to $\Av_{|\delta|}(1324)$ with staircase-separated $(\Av(213), \Av(132))$ partition $(U, L)$. Every shuffle-growth upper bound $\lambda$ satisfying $s_{\mathrm{part}}(u(\delta), \ell(\delta)) \le C \lambda^{|\delta|} \omega(\delta; x, s_1)$ (and a fortiori every bound for $s_{\mathrm{valid}}^{(K)}$ at any depth cutoff $K \ge 1$ and lookahead $k \ge 1$) over all $\delta \in \calD$ must satisfy
+\begin{equation}\label{eq:barrier_lb}
+  \lambda \;\ge\; \max\!\left(1 + \frac{1}{x},\; \sqrt{\frac{2 + \sqrt{2}}{x\,s_1}}\right).
+\end{equation}
+In particular, attaining $\lambda = 1 + 1/x$ universally requires
+\begin{equation}\label{eq:s1_floor}
+  s_1 \;\ge\; \frac{(2 + \sqrt{2})\,x}{(1 + x)^2}.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+First, for each $n \ge 4$, set $a := \lfloor n / (1+x) \rfloor \ge 2$ and $b := n - 1 - a \ge 1$, and consider the $n$-point domino $\delta_{a,b}$ with $a+1$ red points in $x$-positions $\{1, \dots, a+1\}$ arranged in increasing order $1, 2, \dots, a+1$ (avoiding $132$, value word $\ro r_1^a$, domino weight $x^{a+1}$) and $b$ blue points in $x$-positions $\{a+2, \dots, n\}$ arranged in decreasing order $b, b-1, \dots, 1$ (avoiding $213$, value word $\bo^b$, domino weight $1$). Because $U$ is decreasing (so no two blue points ascend) and every red point lies to the left of every blue point, \emph{every} binary interleaving of their values defines a permutation $\pi_w \in \Av_n(1324)$ with staircase-separated partition $(U, L)$. This yields $\binom{a+b+1}{b} \ge \binom{a+b}{a}$ valid shuffles against domino weight $x^{a+1}$. Since $a/n \to \alpha := 1/(1+x)$ as $n \to \infty$, Stirling's formula gives
+\[
+  \Bigl(\frac{\binom{a+b}{a}}{x^{a+1}}\Bigr)^{1/n}
+  \;\longrightarrow\; \alpha^{-\alpha} (1-\alpha)^{-(1-\alpha)} x^{-\alpha}
+  \;=\; (1+x)\, x^{-\frac{x}{1+x}}\, x^{-\frac{1}{1+x}}
+  \;=\; 1 + \frac{1}{x},
+\]
+forcing $\lambda \ge 1 + 1/x$. Similarly, replacing the single red run by $t$ descending blocks of $\ro r_2^r$ (or $\ro r_1^r$, $r \ge 2$) of individual weight $x^r y^{(r)}$ interleaved with $b$ blue externals $\bo^b$ at the optimal ratio $t(r+1)/n \to \bigl(1 + (x^r y^{(r)})^{1/(r+1)}\bigr)^{-1}$ forces $\lambda \ge 1 + (x^r y^{(r)})^{-1/(r+1)}$; hence attaining $\lambda = 1 + 1/x$ universally requires $y^{(r)} \ge x$ for every run weight other than $s_1$.
+
+Second, fix $m \ge 1$ and construct the explicit $4m$-point domino $\delta_m$ with red points $L$ on $x \in \{1, \dots, 2m\}$ and blue points $U$ on $x \in \{2m+1, \dots, 4m\}$ arranged in $m$ descending $2$-point ascending blocks each:
+\begin{itemize}[leftmargin=1.8em]
+  \item In $L$, for $j = 1, \dots, m$ (ordered bottom-to-top in relative $y$-value), place $\ro^{(j)}$ at $x = 2(m-j)+1$ and $r_1^{(j)}$ at $x = 2(m-j)+2$, with relative $y$-order $\ro^{(1)} < r_1^{(1)} < \ro^{(2)} < r_1^{(2)} < \dots < \ro^{(m)} < r_1^{(m)}$. The relative permutation on $L$ is $(2m-1, 2m, 2m-3, 2m-2, \dots, 1, 2) \in \Av(132)$; each $\ro^{(j)}$ is an LR-minimum, and each $r_1^{(j)}$ has unique SW LR-minimum $\ro^{(j)}$ ($m_R = 1$), so $w_v^{(\infty)}(\ell(\delta_m)) = (\ro r_1)^m$.
+  \item In $U$, for $i = 1, \dots, m$ (bottom-to-top), place $b_1^{(i)}$ at $x = 2m + 2(m-i)+1$ and $\bo^{(i)}$ at $x = 2m + 2(m-i)+2$, with relative $y$-order $b_1^{(1)} < \bo^{(1)} < \dots < b_1^{(m)} < \bo^{(m)}$. The relative permutation on $U$ is $(2m-1, 2m, \dots, 1, 2) \in \Av(213)$; each $\bo^{(i)}$ is an RL-maximum, and each $b_1^{(i)}$ has unique NE RL-maximum $\bo^{(i)}$ ($m_B = 1$), so $w_v^{(\infty)}(u(\delta_m)) = (b_1 \bo)^m$.
+\end{itemize}
+We claim that \emph{every} shuffle $w$ of $(b_1 \bo)^m$ and $(\ro r_1)^m$ avoiding the regular family $b_1 \{b_1, r_1\}^* r_1$ (i.e., containing at least one $\bo$ or $\ro$ between every $b_1$ and any subsequent $r_1$) defines a permutation $\pi_w \in \Av_{4m}(1324)$ with staircase-separated $(\Av(213), \Av(132))$ partition $(U, L)$. Indeed, staircase separation holds automatically because every $x$ in $L$ is smaller than every $x$ in $U$. Suppose $(p_1, p_2, p_3, p_4)$ were a $1324$ occurrence in $\pi_w$ ($x_1 < x_2 < x_3 < x_4$ and $y_1 < y_3 < y_2 < y_4$). Since $L$ avoids $132$, $U$ avoids $213$, and $x(L) < x(U)$, the colour split of $(p_1, p_2, p_3, p_4)$ cannot be $(R,R,R,R)$, $(B,B,B,B)$, $(R,R,R,B)$ (else $(p_1, p_2, p_3)$ is $132$ in $L$), or $(R,B,B,B)$ (else $(p_2, p_3, p_4)$ is $213$ in $U$). Hence it must be $(R,R,B,B)$ with $p_1, p_2 \in L$ ascending ($x_1 < x_2, y_1 < y_2$) and $p_3, p_4 \in U$ ascending ($x_3 < x_4, y_3 < y_4$). By the descending $2$-block layout, the \emph{only} ascending pairs in $L$ are same-block pairs $(\ro^{(j)}, r_1^{(j)})$, and the \emph{only} ascending pairs in $U$ are same-block pairs $(b_1^{(i)}, \bo^{(i)})$. Thus $y(\ro^{(j)}) < y(b_1^{(i)}) < y(r_1^{(j)}) < y(\bo^{(i)})$. Because $b_1^{(i)}, \bo^{(i)}$ are adjacent in $u$ and $\ro^{(j)}, r_1^{(j)}$ are adjacent in $\ell$, no $\bo$ and no $\ro$ can lie strictly between $y(b_1^{(i)})$ and $y(r_1^{(j)})$, contradicting that $w$ avoids $b_1 \{b_1, r_1\}^* r_1$. (We note that this proves $\pi_w \in \Av_{4m}(1324)$ is realized by the valid domino partition $(U, L)$, which is all that is needed to lower-bound the domino-shuffle upper-bound framework; we do not claim that $\delta_m$ is necessarily the \emph{greedy} staircase of $\pi_w$.)
+
+Finally, for $\delta_m$ every internal run is a singleton depth-$1$ run, so $\omega(\delta_m; x, s_1) = (x s_1)^{2m}$. Counting $b_1\{b_1,r_1\}^* r_1$-free shuffles of $((b_1 \bo)^m, (\ro r_1)^m)$ with weight $W := 1/(x s_1)$ on $b_1, r_1$ and $1$ on $\bo, \ro$ is governed by the exact $8$-state transfer matrix $M_8(W)$ over $(c_0, i, j) \in \{0,1\}^3$, whose characteristic polynomial (verified identically in \texttt{C08}) is
+\[
+  \det(\lambda I_8 - M_8(W)) \;=\; \lambda^4\bigl(\lambda^4 - 4 W \lambda^2 + 2 W^2\bigr).
+\]
+Its Perron--Frobenius eigenvalue is $\rho_{01}(x, s_1) = \sqrt{(2 + \sqrt{2}) W} = \sqrt{(2 + \sqrt{2})/(x s_1)}$, proving~\eqref{eq:barrier_lb}. Setting $\sqrt{(2+\sqrt{2})/(xs_1)} \le 1 + 1/x$ immediately yields~\eqref{eq:s1_floor}.
+\end{proof}
+
+Theorem~\ref{thm:tightness} quantifies how closely our finite automata approach the intrinsic limit of the $(x, s_1)$ weighting family: at $x = 3/4$, \eqref{eq:s1_floor} forces $s_1 \ge 12(2+\sqrt{2})/49 = 0.836134\ldots$ versus our certified $k=3$ choice $21/25 = 0.840$; at $x = 149/200$, \eqref{eq:s1_floor} forces $s_1 \ge 0.835326\ldots$ versus our certified $k=4$ choice $837/1000 = 0.837$. Numerically minimizing $(1+1/x)\mu(x, (2+\sqrt{2})x/(1+x)^2)$ using $50$-term series extrapolation yields an empirical $(x, s_1)$ family floor of $\approx 13.0532$ near $x \approx 0.715$ (Figure~\ref{fig:pareto}(a)). Because the obstruction $\delta_m$ uses only depth-$1$ letters, breaking below $13.053$—and ultimately approaching the CJS threshold $13.0020$—will require either coupling the value-interleaving automaton with horizontal ($x$-coordinate) constraints or introducing weights sensitive to multi-run motifs beyond isolated internal runs.
+
+% ============================================================================
+\section{Zero-Float Verification, Adversarial Testing, and \texorpdfstring{Lean~4.36.0}{Lean 4.36.0} Formalization}\label{sec:verification}
+
+To ensure complete transparency regarding which links of the proof chain are formally kernel-verified in Lean~4.36.0, which are certified by pure-stdlib zero-float Python arithmetic, and which rest on human-verified proofs in Sections~\ref{sec:barriers}--\ref{sec:domino}, Table~\ref{tab:scope} summarizes our three-layer verification architecture.
+
+\begin{table}[t]
+\centering
+\caption{Exact verification boundary across Lean~4.36.0, zero-float stdlib Python (\texttt{C00}--\texttt{C09}), and human-checked proofs.}
+\label{tab:scope}
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{3.8pt}
+\footnotesize
+\begin{tabular}{@{}lll@{}}
+\toprule
+Proof component & Verification layer & Artifact / reference \\
+\midrule
+Injectivity \& depth preservation ($\pi \mapsto (\delta, w_v^{(2)})$) & Human proof & Prop.~\ref{prop:encoding} (\&~\cite{bbepp2020,brignall2026}) \\
+General $(p,q)$-External Barrier (all $p,q \ge 1$) & \textbf{Lean~4.36.0} + \texttt{C01} ($3{,}401$ perms) & \texttt{BarrierTheory.lean} \\
+Internal-Run Depth Monotonicity (blue \& red) & \textbf{Lean~4.36.0} + \texttt{C01} ($3{,}401$ perms) & \texttt{BarrierTheory.lean} \\
+Scaled Integer Transfer Theorem (all $n \ge 0$) & \textbf{Lean~4.36.0} (0 \texttt{Classical.choice}) & \texttt{BarrierTheory.lean} \\
+$k=3$ automaton ($7{,}106$ states, $\lambda = 7/3$) & \textbf{Lean~4.36.0} (\texttt{by decide}) + \texttt{C06} & \texttt{CertK3.lean} \\
+$k=4$ automaton ($48{,}683$ states, $\lambda = 349/149$) & Zero-float $\ZZ$ (\texttt{C07}) & \texttt{verify\_zero\_float.py} \\
+Arch-system derivation of~\eqref{eq:U}--\eqref{eq:P_closed} & Human proof + \texttt{C02} ($2{,}467$ dom.) & Lem.~\ref{lem:lower_arcs}--\ref{lem:upper_arcs}, Thm.~\ref{thm:collapse} \\
+Closed-form $P$ \& $z=0$ blow-up ($\det=-x^8$) & Human proof + Zero-float (\texttt{C03}) & Prop.~\ref{prop:krawczyk}, App.~\ref{app:catalytic} \\
+Krawczyk continuation on $[0, z_{\mathrm{cert}}]$ + Pringsheim & Zero-float $\QQ$ (\texttt{C04}--\texttt{C05}) + Prop.~\ref{prop:krawczyk} & \texttt{krawczyk\_*.json} \\
+Barrier charpoly \& final rational product bounds & \textbf{Lean~4.36.0} (0 axioms) + \texttt{C08}--\texttt{C09} & \texttt{BarrierTheory.lean} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
+  \item \textbf{Pure-stdlib zero-float Python verifier (\texttt{src/verify\_zero\_float.py}, \texttt{C00}--\texttt{C09}):}
+  Passes an AST zero-float self-audit (\texttt{C00}: zero float literals, zero \texttt{float()} calls, zero floating-point imports) and verifies all ten exact certificates \texttt{C00}--\texttt{C09} in pure \texttt{int}/\texttt{Fraction} arithmetic in $\approx 42\,\text{s}$. A $12$-test adversarial \texttt{pytest -v -W error} suite (\texttt{tests/test\_adversarial.py}) additionally verifies red negative controls (a $1324$-containing plot violating Theorem~\ref{thm:barrier}, a $213$-containing blue cell violating Theorem~\ref{thm:monotonicity}, tampered polynomial coefficients, broken Krawczyk junctions, and $-1$ perturbations on tight Bellman weights).
+
+  \item \textbf{Standalone \texttt{Init}-only Lean~4.36.0 formalization} (\texttt{BarrierTheory.lean}, \texttt{CertK3.lean}, \texttt{AuditAxioms.lean} in \texttt{lean/}):
+  Compiles with \texttt{-DwarningAsError=true} using zero Mathlib, zero \texttt{sorryAx}, and zero \texttt{native\_decide}. \texttt{BarrierTheory.lean} formalizes Theorems~\ref{thm:barrier}, \ref{thm:monotonicity}, and~\ref{thm:transfer} in full generality alongside exact rational barrier and product inequalities. \texttt{CertK3.lean} encodes the exact $k=3$ transition rules directly from the mathematical definitions (no external transition table) and verifies via binary divide-and-conquer kernel reduction (\texttt{by decide}, depth $10$) that all $441$ initial states are positive, exactly $7{,}106$ reachable states have $K(q) \ge 1$, the reachable set is forward-closed, and every reachable state satisfies~\eqref{eq:bellman} with $\lambda_{\mathrm{int}} = 147$, concluding $\mathrm{worstK3}(n, q) \le 147^n K(q)$ for all $n \ge 0$. All $10$ automaton, certificate, and rational bound theorems depend solely on \texttt{[propext, Quot.sound]} or no axioms at all, while the $3$ combinatorial structural theorems depend solely on the standard Lean~4 core axioms \texttt{[propext, Classical.choice, Quot.sound]}.
+\end{enumerate}
+
+\paragraph{Reproducibility and Code Availability.}
+All source code, zero-float certificates, adversarial tests, figure scripts, and standalone Lean~4.36.0 proofs are archived under the MIT licence at \url{https://github.com/lluiseriksson/av1324-barrier-bound}.
+
+% ============================================================================
+\appendix
+\section{Elementary Elimination to the Catalytic Polynomial \texorpdfstring{$P$}{P} and Universal \texorpdfstring{$z=0$}{z=0} Blow-Up}\label{app:catalytic}
+
+This appendix provides the self-contained algebraic derivation of~\eqref{eq:P_closed} from~\eqref{eq:LA}--\eqref{eq:A_full} and the explicit $z=0$ reduction of $\tilde{\mathcal{G}}$ used in Proposition~\ref{prop:krawczyk}, enabling direct verification of the entire catalytic system from the manuscript alone.
+
+\subsection{Direct Elimination of \texorpdfstring{$L_A, L_{B_1}, L_{B_2}, B_1, B_2, A$}{LA, LB1, LB2, B1, B2, A}}
+
+Recall $\Delta := s_1 - x$, $M_T := 1 - xzT$, $M_U := 1 - xzU$, $\Phi_0 := xz\bigl((M_T M_U)^{-1} - 1\bigr)$, $\Phi := \Phi_0 + \Delta xz^2$, and $\kappa := 1 - z - \Phi = N_\kappa / (M_T M_U)$, where
+\[
+  N_\kappa \;=\; M_T M_U\bigl(1 - z + xz - \Delta x z^2\bigr) - xz.
+\]
+Solving the linear lower-only system~\eqref{eq:LA} directly yields the common denominator $\Delta_{\mathrm{LA}} := v - vz(1 + x + v + \Delta xz) - x^2 z$ and the exact closed forms
+\begin{align}
+  L_{B_1} &= \frac{N_{L_{B_1}}}{\Delta_{\mathrm{LA}}}, \qquad
+  L_{B_2} = \frac{xz\,N_{L_{B_1}}}{(1 - xz)\Delta_{\mathrm{LA}}}, \qquad
+  L_A + v(L_{B_1} + L_{B_2}) = \frac{N_{L_{\mathrm{tot}}}}{\Delta_{\mathrm{LA}}}, \label{eq:L_closed}
+\end{align}
+where $N_{L_{B_1}} := z\bigl(v - xz(v+x)U\bigr)$ and $N_{L_{\mathrm{tot}}} := v - \Delta_{\mathrm{LA}} - xz(v+x)U = z\bigl(v(1 + x + v + \Delta xz) + x^2 - x(v+x)U\bigr)$. Notably, the denominator factor $(1 - xz)$ present in $L_A$ and $L_{B_2}$ separately cancels identically in the dirty-projection sum $L_A + v(L_{B_1} + L_{B_2}) = \mathrm{tot}(p_L) - 1$.
+
+Now rewrite~\eqref{eq:A_full} by collecting all terms containing $A$ on the left:
+\begin{align}
+  &A\Bigl(\kappa - xz - \frac{x^2 z}{v}\Bigr) - x s_1 z B_1 - x^2 z B_2 \nonumber\\
+  &\quad - \bigl(1 + zT\bigr) + xz\Bigl(1 + \frac{x}{v}\Bigr) D - \Bigl(\frac{1}{M_U} - 1 - xzU\Bigr) + U\Phi_0 - \Delta x z^2 T L_A \;=\; 0. \label{eq:A_collected}
+\end{align}
+Three elementary cancellations eliminate all four spurious factors $(1 - xz)$, $M_U$, $\Delta_{\mathrm{LA}}$, and $N_{\kappa - xz}$ prior to clearing denominators:
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
+  \item \emph{Exact cancellation of $x^2 z B_2$ and $N_{\kappa - xz}$:} Substituting $A = T - v(B_1 + B_2)$ into the first line of~\eqref{eq:A_collected}, the two $x^2 z B_2$ terms cancel identically:
+  \[
+    -v B_2\Bigl(\kappa - xz - \frac{x^2 z}{v}\Bigr) - x^2 z B_2 \;=\; -v(\kappa - xz) B_2 \;=\; -v\bigl(xz B_1 + \Delta x z^2 T L_{B_2}\bigr),
+  \]
+  where the second equality uses~\eqref{eq:B1B2} directly without dividing by $\kappa - xz$. Combining all $B_1$ terms then gives
+  \begin{align*}
+    \Bigl(-v\Bigl(\kappa - xz - \frac{x^2 z}{v}\Bigr) - x s_1 z - vxz\Bigr) B_1
+    &\;=\; -(v\kappa + \Delta x z) B_1 \\
+    &\;=\; -v z T(1 + \Delta x z L_{B_1}) - \frac{\Delta x z^2 T(1 + \Delta x z L_{B_1})}{\kappa},
+  \end{align*}
+  using $\kappa B_1 = z T(1 + \Delta x z L_{B_1})$ from~\eqref{eq:B1B2}.
+  \item \emph{Exact cancellation of $M_U = 1 - xzU$:} Separating $\kappa = 1 - z - \Delta xz^2 - \Phi_0$ in $T\kappa$ and pairing $-T\Phi_0$ with the two $U$-terms in~\eqref{eq:A_collected} yields
+  \[
+    -T\Phi_0 - \Bigl(\frac{1}{M_U} - 1 - xzU\Bigr) + U\Phi_0
+    \;=\; 1 + xzT + \frac{xz(U - T) - M_T}{M_T M_U}
+    \;=\; 1 + xzT - \frac{1}{M_T}
+    \;=\; -\frac{x^2 z^2 T^2}{M_T},
+  \]
+  since $xz(U-T) - (1-xzT) = -(1-xzU) = -M_U$.
+  \item \emph{Exact cancellation of $(1 - xz)$:} Grouping the three $\Delta x z^2 T$-terms from step~(1) and~\eqref{eq:A_collected} gives $-\Delta x z^2 T\bigl(v L_{B_1} + v L_{B_2} + L_A\bigr) = -\Delta x z^2 T\, N_{L_{\mathrm{tot}}} / \Delta_{\mathrm{LA}}$ by~\eqref{eq:L_closed}.
+\end{enumerate}
+Substituting steps~(1)--(3) into~\eqref{eq:A_collected} and clearing the denominator $v M_T N_\kappa \Delta_{\mathrm{LA}}$ directly yields~\eqref{eq:P_closed}:
+\begin{align*}
+  P(z, v, T, D, U)
+  &\;=\; N_\kappa\,\Delta_{\mathrm{LA}}\Bigl(M_T\bigl(vT(1 - 2z - xz - vz - \Delta x z^2) - x^2 z T \\
+  &\qquad\qquad\qquad\qquad - v + xz(v+x)D\bigr) - v x^2 z^2 T^2\Bigr) \\
+  &\quad - \Delta x v z^2 T M_T\Bigl(N_\kappa N_{L_{\mathrm{tot}}} + M_T M_U\bigl(\Delta_{\mathrm{LA}} + \Delta x z N_{L_{B_1}}\bigr)\Bigr).
+\end{align*}
+In particular, the coefficient of $D$ in $P$ factors completely as
+\[
+  A_1(z, v, T, U) \;=\; xz(v+x)\, M_T\, \Delta_{\mathrm{LA}}\, N_\kappa.
+\]
+Clearing the denominators in the primitive integer scaling gives $163{,}840{,}000 \cdot P \in \ZZ[z,v,T,D,U]$ at $(3/4, 21/25)$ ($262$ nonzero terms) and $3.2 \times 10^{21} \cdot P \in \ZZ[z,v,T,D,U]$ at $(149/200, 837/1000)$, matching the polynomials verified in certificates \texttt{C03}--\texttt{C05} identically.
+
+\subsection{Explicit \texorpdfstring{$z=0$}{z=0} Blow-Up Expansion}
+
+Under the blow-up substitution of Proposition~\ref{prop:krawczyk}, $v = x^2 z + z^2 \tilde{v}$, $T = 1 + 2z + z^2 \tilde{T}$, $D = 1 + 2z + (4 + 2xs_1)z^2 + z^3 \tilde{D}$, and $U = 1 + z + (1 + xs_1)z^2 + z^3 \tilde{U}$, one reads off directly from~\eqref{eq:P_closed} that $\Delta_{\mathrm{LA}} = z^2\bigl(\tilde{v} - x^2(x+1)\bigr) + O(z^3)$, $N_\kappa = 1 - (1+x)z + O(z^2)$, $M_T = 1 - xz + O(z^2)$, and the four blow-up components have exact vanishing orders $(z^3, z^6, z^4, z^4)$ with leading coefficients at $z = 0$:
+\begin{align}
+  g_U(0) &\;=\; \tilde{U} - \bigl(2s_1 x + x^3 + x^2 + 1\bigr), \label{eq:gU0}\\
+  g_P(0) &\;=\; \bigl(x^2(x+1) - \tilde{v}\bigr)\Bigl((2s_1 x + x^2 + 4 - \tilde{T})\tilde{v} + x^2(x+2)\tilde{T} \nonumber\\
+  &\qquad\qquad\qquad\qquad - x^2 \tilde{D} - 2s_1 x^4 + 6s_1 x^3 + x^5 - 4x^3\Bigr), \label{eq:gP0}\\
+  g_{P_T}(0) &\;=\; \bigl(x^2(x+1) - \tilde{v}\bigr)\bigl(x^2(x+2) - \tilde{v}\bigr), \label{eq:gPT0}\\
+  g_{P_v}(0) &\;=\; (2\tilde{T} - 4s_1 x - 2x^2 - 8)\tilde{v} - x^2(2x+3)\tilde{T} + x^2 \tilde{D} \nonumber\\
+  &\qquad + 4s_1 x^4 - 4s_1 x^3 + x^4 + 8x^3 + 4x^2. \label{eq:gPv0}
+\end{align}
+Evaluating the $4\times 4$ Jacobian $D_{\tilde{\mathbf{w}}}\tilde{\mathcal{G}}(0; \tilde{\mathbf{w}}_0)$ at $\tilde{\mathbf{w}}_0(x, s_1)$ from~\eqref{eq:w0_universal} in the column order $(\tilde{v}, \tilde{T}, \tilde{D}, \tilde{U})$ yields
+\[
+  D_{\tilde{\mathbf{w}}}\tilde{\mathcal{G}}\bigl(0; \tilde{\mathbf{w}}_0\bigr) \;=\;
+  \begin{pmatrix}
+    0 & 0 & 0 & 1 \\
+    0 & 0 & x^4 & 0 \\
+    x^2 & 0 & 0 & 0 \\
+    0 & x^2 & x^2 & 0
+  \end{pmatrix},
+  \qquad
+  \det D_{\tilde{\mathbf{w}}}\tilde{\mathcal{G}}\bigl(0; \tilde{\mathbf{w}}_0\bigr) \;=\; -x^8,
+\]
+completing the proof of~\eqref{eq:detJ0} for every $x, s_1 > 0$.
+
+{\raggedright
+\begin{thebibliography}{99}
+
+\bibitem{arratia1999}
+R.~Arratia,
+\emph{On the Stanley--Wilf conjecture for the number of permutations avoiding a given pattern},
+Electron.\ J.\ Combin.\ \textbf{6} (1999), Note~N1.
+
+\bibitem{bbepp2020}
+D.~Bevan, R.~Brignall, A.~Elvey Price, and J.~Pantone,
+\emph{A structural characterisation of $\Av(1324)$ and new bounds on its growth rate},
+European J.\ Combin.\ \textbf{88} (2020), 103115.
+
+\bibitem{bona2014}
+M.~B\'ona,
+\emph{A new upper bound for $1324$-avoiding permutations},
+Combin.\ Probab.\ Comput.\ \textbf{23} (2014), 717--724.
+
+\bibitem{bona2015}
+M.~B\'ona,
+\emph{A new record for $1324$-avoiding permutations},
+S\'em.\ Lothar.\ Combin.\ \textbf{73} (2015), Art.~B73a.
+
+\bibitem{bmj2006}
+M.~Bousquet-M\'elou and A.~Jehanne,
+\emph{Polynomial equations with one catalytic variable, algebraic series and map enumeration},
+J.\ Combin.\ Theory Ser.\ B \textbf{96} (2006), 623--672.
+
+\bibitem{brignall2026}
+R.~Brignall,
+\emph{Shuffle automata and the growth of $1324$-avoiding permutations},
+preprint, \texttt{arXiv:2610.02535v1}, October 2026.
+
+\bibitem{cjs2012}
+A.~Claesson, V.~Jel\'inek, and E.~Steingr\'imsson,
+\emph{Upper bounds for the Stanley--Wilf limit of $1324$ and other layered patterns},
+J.\ Combin.\ Theory Ser.\ A \textbf{119} (2012), 1680--1691.
+
+\bibitem{cluv2026}
+A.~Claesson, S.~Linusson, H.~Ulfarsson, and E.~Verkama,
+\emph{Inversion monotonicity in subclasses of the $1324$-avoiders},
+preprint, \texttt{arXiv:2604.01143}, 2026.
+
+\bibitem{cgj2018}
+A.~R.~Conway, A.~J.~Guttmann, and P.~Zinn-Justin,
+\emph{$1324$-avoiding permutations revisited},
+Adv.\ in Appl.\ Math.\ \textbf{96} (2018), 312--333.
+
+\bibitem{flajolet2009}
+P.~Flajolet and R.~Sedgewick,
+\emph{Analytic Combinatorics},
+Cambridge University Press, 2009.
+
+\bibitem{linusson2025}
+S.~Linusson and E.~Verkama,
+\emph{Enumerating $1324$-avoiders with few inversions},
+Electron.\ J.\ Combin.\ \textbf{32}(3) (2025), Paper No.~3.44.
+
+\bibitem{marcustardos2004}
+A.~Marcus and G.~Tardos,
+\emph{Excluded permutation matrices and the Stanley--Wilf conjecture},
+J.\ Combin.\ Theory Ser.\ A \textbf{107} (2004), 153--160.
+
+\bibitem{norton2026}
+C.~C.~Norton,
+\emph{A new lower bound for the growth rate of $\Av(1324)$},
+preprint \texttt{arXiv:2608.20292v3} (2026).
+
+\bibitem{teorth_opt}
+T.~Tao et~al.,
+\emph{Optimization Problems: Problem~30a (Stanley--Wilf limit of $1324$)},
+GitHub repository \texttt{teorth/optimizationproblems} (\texttt{problems/30a.md}), accessed December~2026.
+
+\end{thebibliography}
+}
+
+\end{document}

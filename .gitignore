@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+*.olean
+*.aux
+*.log
+*.out
+*.toc
+*.fls
+*.fdb_latexmk
+src/gen_weights
+data/_tmp_*

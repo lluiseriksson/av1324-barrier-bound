@@ -1,0 +1,38 @@
+name: CI — Zero-Float & Lean 4.36.0 Verification
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  zero-float-and-pytest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install pytest
+        run: pip install pytest
+      - name: Run pure-stdlib zero-float verifier (C00-C09)
+        run: python3 src/verify_zero_float.py
+      - name: Run adversarial pytest suite (-W error)
+        run: pytest -v -W error tests/test_adversarial.py
+
+  lean-4-36-kernel:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Lean 4.36.0 via elan
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain leanprover/lean4:v4.36.0
+          echo "$HOME/.elan/bin" >> $GITHUB_PATH
+      - name: Compile standalone Init-only Lean 4.36.0 proofs and audit axioms
+        working-directory: lean
+        run: |
+          lean --version
+          lean -DwarningAsError=true BarrierTheory.lean -o BarrierTheory.olean
+          LEAN_PATH=. lean -DwarningAsError=true CertK3.lean -o CertK3.olean
+          LEAN_PATH=. lean -DwarningAsError=true AuditAxioms.lean
